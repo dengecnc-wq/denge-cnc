@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Denge CNC · Satış Paneli</title>
+<meta name="description" content="Denge CNC Router Satış ve Yönetim Paneli">
+<meta name="theme-color" content="#f0a500">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Denge CNC">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23161921'/%3E%3Ccircle cx='50' cy='50' r='38' stroke='%23f0a500' stroke-width='4' fill='none'/%3E%3Ccircle cx='50' cy='50' r='22' fill='%23f0a500' fill-opacity='.1' stroke='%23f0a500' stroke-width='3'/%3E%3Cline x1='32' y1='50' x2='68' y2='50' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='50' y1='36' x2='50' y2='64' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='56' r='5' fill='%23f0a500'/%3E%3Ccircle cx='68' cy='56' r='5' fill='%23f0a500'/%3E%3C/svg%3E">
+<link id="pwa-manifest" rel="manifest">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0d0f14; --surface: #161921; --surface2: #1e2230; --border: #2a2f3f;
+  --accent: #f0a500; --accent2: #e05c00; --green: #22c55e; --red: #ef4444;
+  --blue: #60a5fa; --text: #e8eaf0; --muted: #6b7280;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+/* HEADER */
+header {
+  background:var(--surface); border-bottom:2px solid var(--accent);
+  padding:0 28px; display:flex; align-items:center; justify-content:space-between; height:68px; position:sticky; top:0; z-index:100;
+}
+.header-right { display:flex; gap:6px; align-items:center; }
+.tab-btn {
+  background:none; border:1px solid var(--border); color:var(--muted);
+  padding:7px 15px; border-radius:6px; cursor:pointer; font-family:'DM Sans',sans-serif;
+  font-size:13px; font-weight:500; transition:all 0.2s; white-space:nowrap;
+}
+.tab-btn.active,.tab-btn:hover { background:var(--accent); color:#000; border-color:var(--accent); }
+.settings-btn {
+  background:var(--surface2); border:1px solid var(--border); color:var(--muted);
+  width:36px; height:36px; border-radius:8px; cursor:pointer; font-size:16px;
+  display:flex; align-items:center; justify-content:center; transition:all 0.2s;
+}
+.settings-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+main { padding:24px 28px; max-width:1440px; margin:0 auto; }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+.section-title {
+  font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:2px;
+  color:var(--accent); margin-bottom:18px; display:flex; align-items:center; gap:10px;
+}
+.section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* CARDS */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px; }
+.card-title { font-family:'Bebas Neue',sans-serif; font-size:15px; letter-spacing:2px; color:var(--accent); margin-bottom:18px; }
+
+/* FORMS */
+.form-row { display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+.form-row label { font-size:11px; color:var(--muted); letter-spacing:0.5px; text-transform:uppercase; }
+select, input[type=number], input[type=text], input[type=date], textarea {
+  background:#1e2230; border:1px solid #2a2f3f; color:#e8eaf0;
+  padding:9px 13px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:14px; width:100%; transition:border 0.2s;
+  color-scheme: dark;
+  appearance: none; -webkit-appearance: none;
+}
+select:focus, input:focus, textarea:focus { outline:none; border-color:var(--accent); }
+textarea { resize:vertical; min-height:60px; }
+
+/* CUSTOM DROPDOWN */
+.custom-select-wrap { position:relative; width:100%; }
+.custom-select-wrap select { opacity:0; position:absolute; inset:0; width:100%; height:100%; cursor:pointer; z-index:2; }
+.custom-select-display {
+  background:#1e2230; border:1px solid #2a2f3f; color:#e8eaf0;
+  padding:9px 36px 9px 13px; border-radius:8px; font-family:'DM Sans',sans-serif;
+  font-size:14px; width:100%; cursor:pointer; transition:border 0.2s;
+  display:flex; align-items:center; justify-content:space-between; pointer-events:none;
+}
+.custom-select-display::after {
+  content:'▾'; color:#6b7280; font-size:14px; flex-shrink:0;
+}
+.custom-select-wrap select:focus + .custom-select-display { border-color:#f0a500; }
+
+.sub-tab-btn {
+  background:none; border:none; color:var(--muted); padding:8px 18px;
+  border-radius:7px; cursor:pointer; font-family:'DM Sans',sans-serif;
+  font-size:13px; font-weight:600; transition:all 0.2s;
+}
+.sub-tab-btn.active { background:var(--accent); color:#000; }
+.sub-tab-btn:hover:not(.active) { color:var(--text); }
+
+.price-mode-btn {
+  flex:1; background:none; border:none; color:var(--muted);
+  padding:7px 12px; border-radius:6px; cursor:pointer;
+  font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; transition:all 0.2s;
+}
+.price-mode-btn.active { background:var(--accent); color:#000; }
+.price-mode-btn:hover:not(.active) { color:var(--text); }
+
+/* TEKLİF FİLTRE BUTONLARI */
+.tk-filter-btn {
+  background:var(--surface2); border:1px solid var(--border); color:var(--muted);
+  padding:6px 14px; border-radius:20px; cursor:pointer; font-size:12px;
+  font-family:'DM Sans',sans-serif; font-weight:600; transition:all 0.2s; white-space:nowrap;
+}
+.tk-filter-btn:hover { border-color:var(--accent); color:var(--text); }
+.tk-filter-btn.active { background:var(--accent); color:#000; border-color:var(--accent); }
+
+/* SICAKLIK BADGELERİ */
+.sicak-badge { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:700; }
+.sicak-soguk    { background:rgba(96,165,250,0.15); color:#60a5fa; }
+.sicak-ilik     { background:rgba(251,191,36,0.15); color:#fbbf24; }
+.sicak-sicak    { background:rgba(249,115,22,0.15); color:#f97316; }
+.sicak-cok-sicak{ background:rgba(239,68,68,0.18);  color:#ef4444; }
+
+/* DURUM BADGELERİ */
+.tk-durum-beklemede { background:rgba(240,165,0,0.15); color:#f0a500; }
+.tk-durum-olumlu    { background:rgba(34,197,94,0.15); color:#22c55e; }
+.tk-durum-olumsuz   { background:rgba(107,114,128,0.15); color:#6b7280; }
+.tk-durum-siparis   { background:rgba(34,197,94,0.25); color:#16a34a; border:1px solid rgba(34,197,94,0.4); }
+
+/* TEKLİF FİLTRE BUTONLARI */
+.tk-filter-btn {
+  background:none; border:none; color:var(--muted); padding:6px 12px;
+  border-radius:6px; cursor:pointer; font-family:'DM Sans',sans-serif;
+  font-size:12px; font-weight:600; transition:all 0.2s; white-space:nowrap;
+}
+.tk-filter-btn:hover { color:var(--text); }
+.tk-filter-btn.active, .tk-filter-btn.active-heat { background:var(--accent); color:#000; }
+
+/* SICAKLIK BADGELERİ */
+.heat-buz      { background:rgba(96,165,250,0.15); color:#60a5fa; }
+.heat-ilik     { background:rgba(240,165,0,0.15);  color:#f0a500; }
+.heat-sicak    { background:rgba(239,68,68,0.15);   color:#ef4444; }
+.heat-coksicak { background:rgba(239,68,68,0.3);    color:#ff2020; font-weight:800; }
+
+.use-btn {
+  background: var(--surface2); border: 1px solid var(--border); color: var(--muted);
+  padding: 8px 14px; border-radius: 20px; cursor: pointer; font-size: 13px;
+  font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+}
+.use-btn:hover { border-color: var(--accent); color: var(--text); }
+.use-btn.active { background: rgba(240,165,0,0.12); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+/* PRICE ADJ */
+.adj-row { display:flex; gap:8px; align-items:center; }
+.adj-row input { flex:1; }
+.adj-badge {
+  font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700;
+  padding:9px 14px; border-radius:8px; min-width:80px; text-align:center; border:none;
+}
+.adj-positive { background:rgba(239,68,68,0.15); color:var(--red); } /* zam */
+.adj-negative { background:rgba(34,197,94,0.15); color:var(--green); } /* indirim */
+.adj-zero { background:var(--surface2); color:var(--muted); }
+
+/* BUTTONS */
+.btn-primary {
+  background:var(--accent); color:#000; border:none; padding:11px 22px;
+  border-radius:8px; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:700;
+  font-size:14px; width:100%; margin-top:10px; transition:all 0.2s;
+}
+.btn-primary:hover { background:var(--accent2); }
+.btn-secondary {
+  background:var(--surface2); color:var(--text); border:1px solid var(--border);
+  padding:11px 22px; border-radius:8px; cursor:pointer; font-family:'DM Sans',sans-serif;
+  font-weight:600; font-size:14px; width:100%; margin-top:8px; transition:all 0.2s;
+}
+.btn-secondary:hover { border-color:var(--accent); color:var(--accent); }
+.btn-whatsapp {
+  background:#25d366; color:#fff; border:none; padding:11px 22px;
+  border-radius:8px; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:700;
+  font-size:14px; width:100%; margin-top:8px; display:flex; align-items:center; justify-content:center; gap:8px; transition:all 0.2s;
+}
+.btn-whatsapp:hover { background:#1ebe57; }
+.btn-team {
+  background:rgba(96,165,250,0.12); color:var(--blue); border:1px solid rgba(96,165,250,0.3);
+  padding:11px 22px; border-radius:8px; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:700;
+  font-size:14px; width:100%; margin-top:8px; display:flex; align-items:center; justify-content:center; gap:8px; transition:all 0.2s;
+}
+.btn-team:hover { background:rgba(96,165,250,0.2); }
+
+/* TABLE */
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th {
+  background:var(--surface2); padding:11px 14px; text-align:left; font-weight:600;
+  font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--border);
+}
+td { padding:11px 14px; border-bottom:1px solid var(--border); font-family:'JetBrains Mono',monospace; font-size:12px; }
+tr:hover td { background:rgba(255,255,255,0.02); }
+.model-name { font-family:'DM Sans',sans-serif; font-weight:600; font-size:13px; color:var(--text); }
+.price-cell { color:var(--accent); font-weight:600; }
+.discounted-cell { color:var(--green); font-weight:600; }
+.cost-cell { color:var(--muted); }
+
+.margin-badge { display:inline-block; padding:3px 8px; border-radius:4px; font-size:10px; font-weight:700; }
+.margin-good { background:rgba(34,197,94,0.15); color:var(--green); }
+.margin-ok { background:rgba(240,165,0,0.15); color:var(--accent); }
+.margin-low { background:rgba(239,68,68,0.15); color:var(--red); }
+
+.hidden-col { display:none; }
+.show-costs .hidden-col { display:table-cell; }
+
+/* RESULT BOX */
+.result-box { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:18px; margin-top:8px; }
+.result-row { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.result-row:last-child { border-bottom:none; }
+.result-row .label { color:var(--muted); }
+.result-row .value { font-family:'JetBrains Mono',monospace; font-weight:600; }
+.result-row.total .value { color:var(--accent); font-size:16px; }
+.result-row.highlight .value { color:var(--green); font-size:18px; }
+
+/* WP PREVIEW */
+.wp-preview {
+  background:#1a3a30; border:1px solid #25d366; border-radius:10px; padding:16px;
+  margin-top:12px; font-family:'DM Sans',monospace; font-size:12.5px; color:#e8eaf0;
+  white-space:pre-wrap; line-height:1.7; display:none; max-height:300px; overflow-y:auto;
+}
+.wp-preview.show { display:block; }
+
+/* SUMMARY CARDS */
+.summary-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:22px; }
+@media(max-width:1100px){ .summary-grid { grid-template-columns:repeat(3,1fr); } }
+.sum-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px 18px; }
+.sum-label { font-size:10px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+.sum-value { font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:700; color:var(--accent); }
+.sum-value.green { color:var(--green); }
+.sum-value.blue { color:var(--blue); }
+.sum-value.red { color:var(--red); }
+
+/* PROGRESS BAR */
+.progress-wrap { margin-top:8px; }
+.progress-bar { height:6px; background:var(--border); border-radius:3px; overflow:hidden; margin-top:6px; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--green)); border-radius:3px; transition:width 0.6s ease; }
+
+/* ORDER FORM */
+.order-form {
+  background:var(--surface); border:1px solid var(--border); border-radius:12px;
+  padding:20px; margin-bottom:20px; display:grid; grid-template-columns:1fr 1fr 1fr 1fr auto; gap:14px; align-items:end;
+}
+@media(max-width:1000px){ .order-form { grid-template-columns:1fr 1fr; } }
+
+/* STATUS BADGES */
+.status-badge { padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; font-family:'DM Sans',sans-serif; }
+.status-pending { background:rgba(240,165,0,0.15); color:var(--accent); }
+.status-production { background:rgba(96,165,250,0.15); color:var(--blue); }
+.status-shipped { background:rgba(34,197,94,0.15); color:var(--green); }
+.status-cancelled { background:rgba(239,68,68,0.15); color:var(--red); }
+
+.del-btn { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:var(--red); padding:4px 9px; border-radius:5px; cursor:pointer; font-size:12px; transition:all 0.2s; }
+.del-btn:hover { background:rgba(239,68,68,0.25); }
+.stat-btn { background:rgba(96,165,250,0.1); border:1px solid rgba(96,165,250,0.3); color:var(--blue); padding:4px 9px; border-radius:5px; cursor:pointer; font-size:12px; transition:all 0.2s; margin-right:4px; }
+.stat-btn:hover { background:rgba(96,165,250,0.2); }
+
+/* CALC GRID */
+.calc-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+@media(max-width:900px){ .calc-grid { grid-template-columns:1fr; } }
+.spec-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+/* MODAL */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:200; align-items:center; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:28px; width:560px; max-width:95vw; max-height:90vh; overflow-y:auto; }
+.modal-title { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:2px; color:var(--accent); margin-bottom:20px; }
+.modal-close { float:right; background:none; border:none; color:var(--muted); font-size:20px; cursor:pointer; }
+.code-block { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:14px; font-family:'JetBrains Mono',monospace; font-size:11px; color:#a5b4fc; white-space:pre; overflow-x:auto; margin:10px 0; }
+.info-box { background:rgba(96,165,250,0.07); border:1px solid rgba(96,165,250,0.25); border-radius:8px; padding:14px; font-size:13px; color:var(--blue); margin:12px 0; line-height:1.6; }
+
+/* PRICE TABLE TOP BAR */
+.price-top-bar {
+  background:var(--surface); border:1px solid var(--border); border-radius:10px;
+  padding:14px 20px; margin-bottom:18px; display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+}
+.price-top-bar label { font-size:13px; color:var(--muted); }
+.price-top-bar input[type=range] { accent-color:var(--accent); width:160px; cursor:pointer; }
+.adj-display { font-family:'JetBrains Mono',monospace; font-size:18px; font-weight:700; color:var(--accent); min-width:55px; }
+.toggle-costs { background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:7px 14px; border-radius:6px; cursor:pointer; font-size:13px; transition:all 0.2s; margin-left:auto; }
+.toggle-costs:hover { border-color:var(--accent); color:var(--accent); }
+
+/* SYNC STATUS */
+.sync-badge { font-size:11px; padding:4px 10px; border-radius:20px; font-weight:600; }
+.sync-ok { background:rgba(34,197,94,0.15); color:var(--green); }
+.sync-off { background:rgba(107,114,128,0.2); color:var(--muted); }
+.sync-err { background:rgba(239,68,68,0.15); color:var(--red); }
+
+.empty-state { text-align:center; padding:48px; color:var(--muted); font-size:14px; }
+.empty-state .icon { font-size:36px; margin-bottom:10px; }
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+/* CARİ */
+.cari-row {
+  padding:14px 18px; border-bottom:1px solid var(--border);
+  cursor:pointer; transition:background 0.15s;
+}
+.cari-row:hover { background:var(--surface2); }
+.cari-row.cari-active { background:rgba(240,165,0,0.15); border-left:4px solid var(--accent); box-shadow:inset 0 0 0 1px rgba(240,165,0,0.25); }
+
+/* ===== MOBİL RESPONSIVE ===== */
+@media(max-width:768px) {
+  header { padding:10px 14px; height:auto; flex-wrap:wrap; gap:8px; }
+  .header-right { flex-wrap:wrap; gap:4px; }
+  .tab-btn { padding:6px 10px; font-size:11px; }
+  main { padding:14px 12px; }
+  .section-title { font-size:16px; }
+  .summary-grid { grid-template-columns:1fr 1fr !important; gap:10px; }
+  .sum-value { font-size:15px; }
+  .calc-grid { grid-template-columns:1fr !important; }
+  .spec-grid { grid-template-columns:1fr !important; }
+  .order-form { grid-template-columns:1fr !important; }
+  .card { padding:14px; }
+  .price-top-bar { flex-direction:column; align-items:flex-start; gap:10px; }
+  .price-top-bar input[type=range] { width:100%; }
+  .toggle-costs { margin-left:0; width:100%; }
+  .use-btn { padding:6px 10px; font-size:12px; }
+  .modal { padding:18px; }
+  .sub-tab-btn { padding:7px 12px; font-size:12px; }
+  table { min-width:550px; }
+  #panel-musteri > div,
+  #panel-tedarikci > div { grid-template-columns:1fr !important; }
+}
+@media(max-width:480px) {
+  .summary-grid { grid-template-columns:1fr !important; }
+  .tab-btn { font-size:10px; padding:5px 8px; }
+  td, th { padding:7px 8px; }
+  .sum-value { font-size:14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div style="display:flex;align-items:center;gap:14px;">
+    <svg width="42" height="42" viewBox="0 0 44 44" fill="none">
+      <circle cx="22" cy="22" r="18" stroke="#f0a500" stroke-width="2" fill="none"/>
+      <circle cx="22" cy="22" r="10" fill="#f0a500" fill-opacity="0.08" stroke="#f0a500" stroke-width="1.5"/>
+      <rect x="20.5" y="2" width="3" height="5" rx="1" fill="#f0a500"/>
+      <rect x="20.5" y="37" width="3" height="5" rx="1" fill="#f0a500"/>
+      <rect x="2" y="20.5" width="5" height="3" rx="1" fill="#f0a500"/>
+      <rect x="37" y="20.5" width="5" height="3" rx="1" fill="#f0a500"/>
+      <rect x="5.5" y="7.5" width="3" height="5" rx="1" fill="#f0a500" transform="rotate(-45 5.5 7.5)"/>
+      <rect x="34" y="31" width="3" height="5" rx="1" fill="#f0a500" transform="rotate(-45 34 31)"/>
+      <rect x="31" y="5.5" width="3" height="5" rx="1" fill="#f0a500" transform="rotate(45 31 5.5)"/>
+      <rect x="7.5" y="34" width="3" height="5" rx="1" fill="#f0a500" transform="rotate(45 7.5 34)"/>
+      <line x1="14" y1="22" x2="30" y2="22" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="22" y1="16" x2="22" y2="28" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="14" cy="25" r="2.5" fill="#f0a500"/>
+      <circle cx="30" cy="25" r="2.5" fill="#f0a500"/>
+      <line x1="14" y1="22" x2="14" y2="25" stroke="#f0a500" stroke-width="1.2"/>
+      <line x1="30" y1="22" x2="30" y2="25" stroke="#f0a500" stroke-width="1.2"/>
+    </svg>
+    <div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:4px;color:#f0a500;line-height:1">DENGE <span style="color:#e8eaf0">CNC</span></div>
+      <div style="font-size:9px;letter-spacing:3px;color:#6b7280;font-family:'DM Sans',sans-serif;font-weight:500">ROUTER MAKİNALARI</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="tab-btn active" onclick="switchTab('fiyat',this)">📋 Fiyat</button>
+    <button class="tab-btn" onclick="switchTab('hesap',this)">🧮 Teklif</button>
+    <button class="tab-btn" onclick="switchTab('teklifler',this)">📨 Teklifler</button>
+    <button class="tab-btn" onclick="switchTab('siparis',this)">📦 Siparişler</button>
+    <button class="tab-btn" onclick="switchTab('cariler',this)">👥 Cariler</button>
+    <button class="tab-btn" onclick="switchTab('analiz',this)">📊 Analiz</button>
+    <button class="tab-btn" onclick="switchTab('teklifler',this)">🎯 Teklifler</button>
+    <button id="pwaInstallBtn" onclick="installPWA()" style="display:none;background:rgba(240,165,0,0.15);border:1px solid var(--accent);color:var(--accent);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;white-space:nowrap;" title="Uygulamayı Kur">📲 Uygulamayı Kur</button>
+    <button class="settings-btn" onclick="openModal('settingsModal')" title="Ayarlar">⚙️</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ===== FİYAT LİSTESİ ===== -->
+<div class="tab-content active" id="tab-fiyat">
+  <div class="section-title">Fiyat Listesi</div>
+  <div class="price-top-bar">
+    <label>Fiyat Ayarı:</label>
+    <input type="range" id="tableAdjRange" min="-30" max="50" value="0" oninput="updateTableAdj(this.value)">
+    <span class="adj-display" id="tableAdjVal">%0</span>
+    <span id="tableAdjType" style="font-size:12px;color:var(--muted)">Liste Fiyatı</span>
+    <button class="toggle-costs" onclick="toggleCosts()">🔒 Maliyet Gizle/Göster</button>
+  </div>
+  <div id="priceTableWrap">
+    <table id="priceTable">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th class="hidden-col">Maliyet</th>
+          <th>Liste Fiyatı</th>
+          <th>Satış Fiyatı</th>
+          <th class="hidden-col">Kar (₺)</th>
+          <th class="hidden-col">Kar Marjı</th>
+        </tr>
+      </thead>
+      <tbody id="priceBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== TEKLİF HESAPLAYICI ===== -->
+<div class="tab-content" id="tab-hesap">
+  <div class="section-title">Teklif Oluştur</div>
+  <div class="calc-grid">
+    <!-- SOL: FORM -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div class="card-title">Müşteri & Model</div>
+        <div class="form-row">
+          <label>Müşteri Adı / Firma</label>
+          <input type="text" id="custName" placeholder="Ahmet Bey / XYZ Mobilya" oninput="calcPrice()">
+        </div>
+        <div class="form-row">
+          <label>Model</label>
+          <select id="modelSelect" onchange="calcPrice()">
+            <option value="">-- Model Seç --</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Kullanım Alanı (çoklu seçim)</label>
+          <div class="check-group" id="useCase">
+            <button type="button" class="use-btn" data-val="mdf" onclick="toggleUse(this)">🪵 MDF / Sunta</button>
+            <button type="button" class="use-btn" data-val="aluminyum" onclick="toggleUse(this)">🔩 Alüminyum</button>
+            <button type="button" class="use-btn" data-val="ahsap" onclick="toggleUse(this)">🌲 Masif Ahşap</button>
+            <button type="button" class="use-btn" data-val="hobi" onclick="toggleUse(this)">🎨 Hobi / Atölye</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Ödeme Planı</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;flex:1;">
+              <span style="font-size:12px;color:var(--muted);white-space:nowrap;">Peşinat</span>
+              <input type="number" id="pesinatPct" value="50" min="0" max="100" oninput="calcPrice()" style="width:55px;padding:4px 6px;font-size:14px;font-weight:700;border:none;background:transparent;color:var(--accent);">
+              <span style="font-size:13px;color:var(--accent);font-weight:700;">%</span>
+            </div>
+            <span style="color:var(--muted);font-size:13px;">+</span>
+            <select id="kalanOdeme" onchange="calcPrice()" style="flex:2;">
+              <option value="nakit">Kalan Nakit / EFT</option>
+              <option value="kredi">Kalan Kredi Kartı</option>
+              <option value="vade30">Kalan Vadeli (30 Gün)</option>
+              <option value="vade60">Kalan Vadeli (60 Gün)</option>
+              <option value="vade90">Kalan Vadeli (90 Gün)</option>
+              <option value="taksit3">Kalan 3 Taksit</option>
+              <option value="taksit6">Kalan 6 Taksit</option>
+              <option value="taksit12">Kalan 12 Taksit</option>
+            </select>
+          </div>
+          <span id="payPreview" style="font-size:11px;color:var(--accent);margin-top:4px;"></span>
+        </div>
+        <div class="form-row">
+          <label>Notlar</label>
+          <input type="text" id="calcNote" placeholder="Kurulum dahil, eğitim vs.">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Teknik Özellikler</div>
+        <div class="spec-grid">
+          <div class="form-row" style="margin:0">
+            <label>Spindle Motor Gücü</label>
+            <select id="spindleSelect" onchange="calcPrice()">
+              <option value="">Seçiniz</option>
+              <option value="0.75kW">0.75 kW</option>
+              <option value="1.5kW">1.5 kW</option>
+              <option value="2.2kW" selected>2.2 kW</option>
+              <option value="4kW">4 kW</option>
+              <option value="5.5kW">5.5 kW</option>
+              <option value="7kW">7 kW</option>
+              <option value="9kW">9 kW</option>
+            </select>
+          </div>
+          <div class="form-row" style="margin:0">
+            <label>Eksen Motor Tipi</label>
+            <select id="motorSelect" onchange="calcPrice()">
+              <option value="">Seçiniz</option>
+              <option value="4.5Nm Step">4.5 Nm Step Motor</option>
+              <option value="8.5Nm Step" selected>8.5 Nm Step Motor</option>
+              <option value="0.75kW Servo">0.75 kW Servo Motor</option>
+              <option value="1.5kW Servo">1.5 kW Servo Motor</option>
+            </select>
+          </div>
+          <div class="form-row" style="margin:0">
+            <label>Teslim Tarihi</label>
+            <input type="date" id="deliveryDate">
+          </div>
+          <div class="form-row" style="margin:0">
+            <label>Firma Adı (teklifte)</label>
+            <input type="text" id="firmName" value="Denge CNC">
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+          <div style="font-size:11px;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px">Aksesuar & Ekipman</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="use-btn" data-val="oto-takim" onclick="toggleUse(this)">🔄 Oto. Takım Değiştirme</button>
+            <button type="button" class="use-btn" data-val="vakum-tabla" onclick="toggleUse(this)">💨 Vakum Tabla</button>
+            <button type="button" class="use-btn" data-val="toz-emme" onclick="toggleUse(this)">🌀 Toz Emme Ünitesi</button>
+            <button type="button" class="use-btn" data-val="su-sogutma" onclick="toggleUse(this)">💧 Su Soğutma Aparatı</button>
+            <button type="button" class="use-btn" data-val="4-eksen" onclick="toggleUse(this)">🔩 4. Eksen Divizör</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;">
+          <div class="form-row" style="margin:0">
+            <label>Teslimat Şekli</label>
+            <select id="deliveryType">
+              <option value="nakliye">🚚 Nakliye ile Gönderilecek</option>
+              <option value="musteri-alacak">🙋 Müşteri Kendisi Alacak</option>
+              <option value="montaj">🔧 Nakliye + Yerinde Montaj</option>
+            </select>
+          </div>
+          <div class="form-row" style="margin:0">
+            <label>Eğitim Şekli</label>
+            <select id="trainingType">
+              <option value="yerinde">📍 Yerinde Eğitim</option>
+              <option value="uzaktan">💻 Uzaktan Eğitim</option>
+              <option value="dukkan">🏭 Dükkanda Eğitim</option>
+              <option value="yok">❌ Eğitim Yok</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top:12px;margin-bottom:0">
+          <label>Ekstra Notlar / Özel İstekler</label>
+          <textarea id="extraNote" placeholder="Özel kablo rengi, yazılım tercihi, ambalaj vs..."></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Fiyat Ayarı</div>
+
+        <!-- MOD SEÇİCİ -->
+        <div style="display:flex;gap:6px;margin-bottom:14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:4px;">
+          <button class="price-mode-btn active" id="modeBtn-pct" onclick="setPriceMode('pct')">% Oran</button>
+          <button class="price-mode-btn" id="modeBtn-custom" onclick="setPriceMode('custom')">Özel Fiyat</button>
+        </div>
+
+        <!-- YÜZDE MODU -->
+        <div id="priceModePane-pct" class="form-row">
+          <label>Zam (+) veya İndirim (-) %</label>
+          <div class="adj-row">
+            <input type="number" id="calcAdj" value="0" min="-50" max="100" oninput="calcPrice()">
+            <div class="adj-badge adj-zero" id="adjBadge">%0</div>
+          </div>
+          <span style="font-size:11px;color:var(--muted);margin-top:4px">Negatif = indirim, Pozitif = zam</span>
+        </div>
+
+        <!-- ÖZEL FİYAT MODU -->
+        <div id="priceModePane-custom" class="form-row" style="display:none">
+          <label>Satış Fiyatı Gir (₺)</label>
+          <input type="number" id="customPrice" placeholder="Örn: 175000" oninput="calcPrice()">
+          <span style="font-size:11px;color:var(--muted);margin-top:4px">Liste fiyatından bağımsız istediğin fiyatı yaz</span>
+        </div>
+
+        <div class="result-box" id="calcResult" style="display:none">
+          <div class="result-row">
+            <span class="label">Liste Fiyatı</span>
+            <span class="value" id="res-liste">-</span>
+          </div>
+          <div class="result-row" id="adj-row-display">
+            <span class="label" id="adj-label">Ayar</span>
+            <span class="value" id="res-adj">-</span>
+          </div>
+          <div class="result-row total">
+            <span class="label">SATIŞ FİYATI</span>
+            <span class="value" id="res-satis">-</span>
+          </div>
+          <div class="result-row hidden-col" id="kar-row">
+            <span class="label">Kar (₺)</span>
+            <span class="value green" id="res-kar" style="color:var(--green)">-</span>
+          </div>
+          <div class="result-row hidden-col" id="margin-row">
+            <span class="label">Kar Marjı</span>
+            <span class="value" id="res-margin" style="color:var(--green)">-</span>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="addToOrder()">+ Sipariş Listesine Ekle</button>
+      </div>
+    </div>
+
+    <!-- SAĞ: ÇIKTILAR -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div class="card-title">📱 Müşteri Teklifi (WhatsApp)</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Model ve müşteri seçildikten sonra tek tıkla hazır.</p>
+        <button class="btn-whatsapp" onclick="generateWP('musteri')">📋 Müşteri Teklifi Oluştur</button>
+        <div class="wp-preview" id="wpMusteriPreview"></div>
+        <button class="btn-whatsapp" id="wpMusteriCopy" style="display:none" onclick="copyWP('musteri')">✅ Kopyala</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔧 Ekip İş Emri (WhatsApp)</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Gruba gönderilecek üretim emri — müşteri bilgisi, özellikler ve teslim tarihi.</p>
+        <button class="btn-team" onclick="generateWP('ekip')">📋 İş Emri Oluştur</button>
+        <div class="wp-preview" id="wpEkipPreview"></div>
+        <button class="btn-team" id="wpEkipCopy" style="display:none" onclick="copyWP('ekip')">✅ Kopyala & Gruba Gönder</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎯 Hedef Kar Takibi</div>
+        <div class="form-row">
+          <label>Aylık Hedef Kar (₺)</label>
+          <input type="number" id="targetProfit" value="1000000" oninput="calcTarget()">
+        </div>
+        <div class="result-box" id="targetResult"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SİPARİŞ TAKİP ===== -->
+<div class="tab-content" id="tab-siparis">
+  <div class="section-title">Sipariş Takip</div>
+
+  <!-- TARİH FİLTRESİ -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 20px;margin-bottom:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+    <span style="font-size:12px;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;">Dönem:</span>
+    <input type="date" id="filterBaslangic" onchange="renderOrders()" style="width:150px;padding:7px 10px;font-size:13px;">
+    <span style="color:var(--muted)">→</span>
+    <input type="date" id="filterBitis" onchange="renderOrders()" style="width:150px;padding:7px 10px;font-size:13px;">
+    <button onclick="setThisMonth()" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;font-weight:600;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">Bu Ay</button>
+    <button onclick="clearFilter()" style="background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:7px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;font-weight:600;">Tümü</button>
+    <span id="filterLabel" style="font-size:12px;color:var(--accent);font-weight:600;margin-left:4px;"></span>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary-grid" style="grid-template-columns:repeat(6,1fr);">
+    <div class="sum-card">
+      <div class="sum-label">Toplam Sipariş</div>
+      <div class="sum-value blue" id="sum-total">0</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Toplam Ciro</div>
+      <div class="sum-value" id="sum-ciro">₺0</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Toplam Kar</div>
+      <div class="sum-value green" id="sum-kar">₺0</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Hedefe Kalan</div>
+      <div class="sum-value red" id="sum-kalan">₺1.000.000</div>
+      <div class="progress-wrap">
+        <div style="font-size:10px;color:var(--muted)" id="sum-progress-txt">%0 tamamlandı</div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Ort. Kar Marjı</div>
+      <div class="sum-value" id="sum-margin">%0</div>
+    </div>
+    <div class="sum-card" style="border-color:rgba(96,165,250,0.3);background:rgba(96,165,250,0.04);">
+      <div class="sum-label">Ay Sonuna Kalan</div>
+      <div class="sum-value blue" id="sum-kalan-gun">—</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px;" id="sum-ay-bitis"></div>
+    </div>
+  </div>
+
+  <!-- QUICK ADD -->
+  <div class="order-form" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr auto;">
+    <div class="form-row" style="margin:0">
+      <label>Müşteri</label>
+      <input type="text" id="ord-cust" placeholder="Müşteri adı">
+    </div>
+    <div class="form-row" style="margin:0">
+      <label>Telefon</label>
+      <input type="text" id="ord-tel" placeholder="0532 000 00 00">
+    </div>
+    <div class="form-row" style="margin:0">
+      <label>Model</label>
+      <select id="ord-model"></select>
+    </div>
+    <div class="form-row" style="margin:0">
+      <label>Fiyat Ayarı (%)</label>
+      <input type="number" id="ord-adj" value="0" placeholder="0 = liste fiyatı">
+    </div>
+    <div class="form-row" style="margin:0">
+      <label>Durum</label>
+      <select id="ord-status">
+        <option value="pending">Beklemede</option>
+        <option value="production">Üretimde</option>
+        <option value="shipped">Teslim Edildi</option>
+        <option value="cancelled">İptal</option>
+      </select>
+    </div>
+    <button class="btn-primary" style="margin:0;width:auto;padding:10px 22px" onclick="addOrder()">+ Ekle</button>
+  </div>
+
+  <!-- ORDERS TABLE -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Müşteri</th>
+          <th>Telefon</th>
+          <th>Model</th>
+          <th>Spindle</th>
+          <th>Motor</th>
+          <th>Satış Fiyatı</th>
+          <th>Kar</th>
+          <th>Tarih</th>
+          <th>Durum</th>
+          <th>Gönder</th>
+          <th>İşlem</th>
+        </tr>
+      </thead>
+      <tbody id="orderBody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyOrders">
+      <div class="icon">📦</div>
+      Henüz sipariş eklenmedi
+    </div>
+  </div>
+</div>
+
+<!-- ===== CARİLER ===== -->
+<div class="tab-content" id="tab-cariler">
+  <div class="section-title">Cari Hesaplar</div>
+
+  <!-- GENEL ÖZET -->
+  <div class="summary-grid" style="grid-template-columns:repeat(6,1fr);margin-bottom:20px">
+    <div class="sum-card"><div class="sum-label">Müşteri Sayısı</div><div class="sum-value blue" id="cari-toplam-musteri">0</div></div>
+    <div class="sum-card"><div class="sum-label">Toplam Alacak</div><div class="sum-value" id="cari-toplam-alacak">₺0</div></div>
+    <div class="sum-card"><div class="sum-label">Tahsil Edilen</div><div class="sum-value green" id="cari-tahsil">₺0</div></div>
+    <div class="sum-card"><div class="sum-label">Alacak Kalan</div><div class="sum-value red" id="cari-kalan">₺0</div></div>
+    <div class="sum-card"><div class="sum-label">Toplam Borç</div><div class="sum-value red" id="ted-toplam-borc">₺0</div></div>
+    <div class="sum-card" style="border-color:rgba(240,165,0,0.3)"><div class="sum-label">Net Durum</div><div class="sum-value" id="net-durum">₺0</div></div>
+  </div>
+
+  <!-- ALT SEKMELER -->
+  <div style="display:flex;gap:4px;margin-bottom:20px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px;width:fit-content;">
+    <button class="sub-tab-btn active" id="subtab-musteri" onclick="switchSubTab('musteri')">👥 Müşteriler</button>
+    <button class="sub-tab-btn" id="subtab-tedarikci" onclick="switchSubTab('tedarikci')">🏭 Tedarikçiler</button>
+  </div>
+
+  <!-- ── MÜŞTERİ PANELİ ── -->
+  <div id="panel-musteri">
+    <div style="display:grid;grid-template-columns:340px 1fr;gap:22px;">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-title">Yeni Müşteri Ekle</div>
+          <div class="form-row"><label>Ad Soyad / Yetkili</label><input type="text" id="cari-ad" placeholder="Ahmet Yılmaz"></div>
+          <div class="form-row"><label>Firma Adı</label><input type="text" id="cari-firma" placeholder="XYZ Mobilya Ltd."></div>
+          <div class="form-row"><label>Vergi No</label><input type="text" id="cari-vergino" placeholder="1234567890"></div>
+          <div class="form-row"><label>Telefon</label><input type="text" id="cari-tel" placeholder="0532 000 00 00"></div>
+          <div class="form-row" style="margin:0"><label>Şehir / İlçe</label><input type="text" id="cari-sehir" placeholder="Bursa / Nilüfer"></div>
+          <button class="btn-primary" onclick="addCari()">+ Müşteri Ekle</button>
+        </div>
+        <div class="card" style="padding:0;overflow-x:auto;">
+          <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--accent)">MÜŞTERİLER</span>
+            <input type="text" id="cari-ara" placeholder="Ara..." oninput="renderCariList()" style="width:120px;padding:6px 10px;font-size:12px;">
+          </div>
+          <div id="cariListesi" style="max-height:420px;overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <div id="cariDetay" style="display:none;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+            <div>
+              <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--text)" id="det-ad"></div>
+              <div style="font-size:13px;color:var(--muted);margin-top:3px" id="det-firma"></div>
+            </div>
+            <button class="del-btn" onclick="deleteCari()">Sil</button>
+          </div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;">
+            <span>📞 <span id="det-tel" style="color:var(--text)"></span></span>
+            <span>📍 <span id="det-sehir" style="color:var(--text)"></span></span>
+            <span>🧾 <span id="det-vergino" style="color:var(--muted)"></span></span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+            <div style="background:var(--surface2);border-radius:8px;padding:12px;"><div class="sum-label">Toplam Satış</div><div style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:var(--accent)" id="det-toplam">₺0</div></div>
+            <div style="background:var(--surface2);border-radius:8px;padding:12px;"><div class="sum-label">Tahsil Edilen</div><div style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:#22c55e" id="det-odenen">₺0</div></div>
+            <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:12px;"><div class="sum-label">Kalan Alacak</div><div style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:#ef4444" id="det-kalan">₺0</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Satış Kaydı Ekle</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;">
+            <div class="form-row" style="margin:0"><label>Model</label><select id="satis-model"><option value="">Seçiniz</option></select></div>
+            <div class="form-row" style="margin:0"><label>Satış Fiyatı (₺)</label><input type="number" id="satis-fiyat" placeholder="0"></div>
+            <div class="form-row" style="margin:0"><label>Tarih</label><input type="date" id="satis-tarih"></div>
+            <button class="btn-primary" style="margin:0;white-space:nowrap;padding:10px 16px" onclick="addSatis()">+ Ekle</button>
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow-x:auto;">
+          <div style="padding:14px 18px;border-bottom:1px solid var(--border);"><span style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--accent)">SATIŞ & ÖDEME GEÇMİŞİ</span></div>
+          <table><thead><tr><th>Tarih</th><th>Model</th><th>Tutar</th><th>Ödenen</th><th>Kalan</th><th>Ödeme Ekle</th><th></th></tr></thead><tbody id="satisBody"></tbody></table>
+          <div class="empty-state" id="emptySatis" style="padding:32px;"><div class="icon">🧾</div>Henüz satış kaydı yok</div>
+        </div>
+      </div>
+
+      <div id="cariEmpty" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted);padding:80px;">
+        <div style="font-size:48px">👥</div>
+        <div style="font-size:14px">Soldan bir müşteri seç</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TEDARİKÇİ PANELİ ── -->
+  <div id="panel-tedarikci" style="display:none;">
+    <div style="display:grid;grid-template-columns:340px 1fr;gap:22px;">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-title">Yeni Tedarikçi Ekle</div>
+          <div class="form-row"><label>Firma Adı</label><input type="text" id="ted-firma" placeholder="ABC Elektronik Ltd."></div>
+          <div class="form-row"><label>Yetkili Kişi</label><input type="text" id="ted-yetkili" placeholder="Mehmet Bey"></div>
+          <div class="form-row"><label>Telefon</label><input type="text" id="ted-tel" placeholder="0212 000 00 00"></div>
+          <div class="form-row"><label>Şehir</label><input type="text" id="ted-sehir" placeholder="İstanbul"></div>
+          <div class="form-row" style="margin:0"><label>Ürün / Hizmet Kategorisi</label><input type="text" id="ted-kategori" placeholder="Elektronik, Profil, Motor..."></div>
+          <button class="btn-primary" onclick="addTedarikci()">+ Tedarikçi Ekle</button>
+        </div>
+        <div class="card" style="padding:0;overflow-x:auto;">
+          <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--accent)">TEDARİKÇİLER</span>
+            <input type="text" id="ted-ara" placeholder="Ara..." oninput="renderTedList()" style="width:120px;padding:6px 10px;font-size:12px;">
+          </div>
+          <div id="tedListesi" style="max-height:420px;overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <div id="tedDetay" style="display:none;flex-direction:column;gap:16px;">
+
+        <!-- BİLGİ + ÖZET -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+            <div>
+              <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--text)" id="ted-det-firma"></div>
+              <div style="font-size:13px;color:var(--muted);margin-top:3px" id="ted-det-kategori"></div>
+            </div>
+            <button class="del-btn" onclick="deleteTedarikci()">Sil</button>
+          </div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;">
+            <span>📞 <span id="ted-det-tel" style="color:var(--text)"></span></span>
+            <span>📍 <span id="ted-det-sehir" style="color:var(--text)"></span></span>
+            <span>👤 <span id="ted-det-yetkili" style="color:var(--muted)"></span></span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+            <div style="background:var(--surface2);border-radius:8px;padding:12px;">
+              <div class="sum-label">Toplam Fatura</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#f0a500" id="ted-det-toplam">₺0</div>
+            </div>
+            <div style="background:var(--surface2);border-radius:8px;padding:12px;">
+              <div class="sum-label">Toplam Ödeme</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#22c55e" id="ted-det-odenen">₺0</div>
+            </div>
+            <div style="background:var(--surface2);border-radius:8px;padding:12px;">
+              <div class="sum-label">Net Bakiye</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;" id="ted-det-kalan">₺0</div>
+              <div style="font-size:10px;color:#6b7280;margin-top:2px" id="ted-det-kalan-label">—</div>
+            </div>
+            <div style="background:rgba(96,165,250,0.08);border:1px solid rgba(96,165,250,0.2);border-radius:8px;padding:12px;">
+              <div class="sum-label">Fatura Sayısı</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#60a5fa" id="ted-det-fatura-adet">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- İKİ KOLON: FATURA EKLE + ÖDEME EKLE -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="card">
+            <div class="card-title">🧾 Fatura Kaydı Ekle</div>
+            <div class="form-row"><label>Açıklama</label><input type="text" id="fatura-aciklama" placeholder="Motor, profil, kargo..."></div>
+            <div class="form-row"><label>Tutar (₺)</label><input type="number" id="fatura-tutar" placeholder="0"></div>
+            <div class="form-row" style="margin:0"><label>Fatura Tarihi</label><input type="date" id="fatura-tarih"></div>
+            <button class="btn-primary" onclick="addFatura()">+ Fatura Ekle</button>
+          </div>
+
+          <div class="card" style="border-color:rgba(34,197,94,0.25)">
+            <div class="card-title" style="color:#22c55e">💳 Firmaya Ödeme Yap</div>
+            <div class="form-row"><label>Açıklama</label><input type="text" id="ted-odeme-aciklama" placeholder="Havale, EFT, nakit..."></div>
+            <div class="form-row"><label>Tutar (₺)</label><input type="number" id="ted-odeme-tutar" placeholder="0"></div>
+            <div class="form-row" style="margin:0"><label>Ödeme Tarihi</label><input type="date" id="ted-odeme-tarih"></div>
+            <button class="btn-primary" style="background:#22c55e" onclick="addTedOdeme()">+ Ödeme Kaydet</button>
+          </div>
+        </div>
+
+        <!-- FATURA LİSTESİ -->
+        <div class="card" style="padding:0;overflow-x:auto;">
+          <div style="padding:14px 18px;border-bottom:1px solid var(--border);"><span style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--accent)">FATURA GEÇMİŞİ</span></div>
+          <table><thead><tr><th>Tarih</th><th>Açıklama</th><th>Tutar</th><th></th></tr></thead><tbody id="faturaBody"></tbody></table>
+          <div class="empty-state" id="emptyFatura" style="padding:28px;"><div class="icon">🧾</div>Henüz fatura kaydı yok</div>
+        </div>
+
+        <!-- ÖDEME LİSTESİ -->
+        <div class="card" style="padding:0;overflow-x:auto;">
+          <div style="padding:14px 18px;border-bottom:1px solid var(--border);"><span style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:#22c55e">ÖDEME GEÇMİŞİ</span></div>
+          <table><thead><tr><th>Tarih</th><th>Açıklama</th><th>Ödenen</th><th></th></tr></thead><tbody id="tedOdemeBody"></tbody></table>
+          <div class="empty-state" id="emptyTedOdeme" style="padding:28px;"><div class="icon">💳</div>Henüz ödeme kaydı yok</div>
+        </div>
+
+      </div>
+
+      <div id="tedEmpty" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted);padding:80px;">
+        <div style="font-size:48px">🏭</div>
+        <div style="font-size:14px">Soldan bir tedarikçi seç</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ===== TEKLİFLER ===== -->
+<div class="tab-content" id="tab-teklifler">
+  <div class="section-title">Teklif Takibi</div>
+
+  <!-- ÖZET -->
+  <div class="summary-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:20px;">
+    <div class="sum-card"><div class="sum-label">Toplam Teklif</div><div class="sum-value blue" id="teklif-toplam">0</div></div>
+    <div class="sum-card"><div class="sum-label">Beklemede</div><div class="sum-value" id="teklif-beklemede">0</div></div>
+    <div class="sum-card"><div class="sum-label">Çok Sıcak 🔥</div><div class="sum-value red" id="teklif-sicak">0</div></div>
+    <div class="sum-card"><div class="sum-label">Olumlu ✅</div><div class="sum-value green" id="teklif-olumlu">0</div></div>
+    <div class="sum-card"><div class="sum-label">Toplam Potansiyel</div><div class="sum-value" id="teklif-potansiyel">₺0</div></div>
+  </div>
+
+  <!-- YENİ TEKLİF FORMU -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">Yeni Teklif Kaydı</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+      <div class="form-row" style="margin:0"><label>Müşteri Adı *</label><input type="text" id="tk-musteri" placeholder="Ahmet Bey / XYZ Firma"></div>
+      <div class="form-row" style="margin:0"><label>Telefon</label><input type="text" id="tk-tel" placeholder="0532 000 00 00"></div>
+      <div class="form-row" style="margin:0">
+        <label>Model</label>
+        <select id="tk-model"><option value="">-- Seçiniz --</option></select>
+      </div>
+      <div class="form-row" style="margin:0"><label>Teklif Fiyatı (₺)</label><input type="number" id="tk-fiyat" placeholder="0"></div>
+      <div class="form-row" style="margin:0">
+        <label>🌡️ Sıcaklık</label>
+        <select id="tk-sicaklik">
+          <option value="soguk">🧊 Soğuk — İlgi az</option>
+          <option value="ilik">🌤️ Ilık — Düşünüyor</option>
+          <option value="sicak" selected>🔆 Sıcak — İlgili</option>
+          <option value="cok-sicak">🔥 Çok Sıcak — Alacak</option>
+        </select>
+      </div>
+      <div class="form-row" style="margin:0">
+        <label>Durum</label>
+        <select id="tk-durum">
+          <option value="beklemede">⏳ Beklemede</option>
+          <option value="olumlu">✅ Olumlu</option>
+          <option value="olumsuz">❌ Olumsuz</option>
+          <option value="siparis">🎉 Sipariş Alındı</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:12px;align-items:end;">
+      <div class="form-row" style="margin:0"><label>Not / Açıklama</label><input type="text" id="tk-not" placeholder="Fiyat yüksek buldu, yarın arayacak..."></div>
+      <button class="btn-primary" style="margin:0;padding:11px 28px;white-space:nowrap;" onclick="addTeklif()">+ Teklif Ekle</button>
+    </div>
+  </div>
+
+  <!-- FİLTRE & ARAMA -->
+  <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
+    <input type="text" id="tk-ara" placeholder="🔍 Müşteri veya model ara..." oninput="renderTeklifler()" style="width:220px;padding:8px 12px;font-size:13px;">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="tk-filter-btn active" data-filter="hepsi" onclick="setTeklifFilter('hepsi',this)">Hepsi</button>
+      <button class="tk-filter-btn" data-filter="beklemede" onclick="setTeklifFilter('beklemede',this)">⏳ Beklemede</button>
+      <button class="tk-filter-btn" data-filter="cok-sicak" onclick="setTeklifFilter('cok-sicak',this)">🔥 Çok Sıcak</button>
+      <button class="tk-filter-btn" data-filter="sicak" onclick="setTeklifFilter('sicak',this)">🔆 Sıcak</button>
+      <button class="tk-filter-btn" data-filter="ilik" onclick="setTeklifFilter('ilik',this)">🌤️ Ilık</button>
+      <button class="tk-filter-btn" data-filter="soguk" onclick="setTeklifFilter('soguk',this)">🧊 Soğuk</button>
+      <button class="tk-filter-btn" data-filter="olumlu" onclick="setTeklifFilter('olumlu',this)">✅ Olumlu</button>
+      <button class="tk-filter-btn" data-filter="olumsuz" onclick="setTeklifFilter('olumsuz',this)">❌ Olumsuz</button>
+    </div>
+    <span id="tk-sayac" style="margin-left:auto;font-size:12px;color:var(--muted);"></span>
+  </div>
+
+  <!-- TEKLİF LİSTESİ -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Tarih / Saat</th>
+          <th>Müşteri</th>
+          <th>Tel</th>
+          <th>Model</th>
+          <th>Fiyat</th>
+          <th>Sıcaklık</th>
+          <th>Durum</th>
+          <th>Not</th>
+          <th>İşlem</th>
+        </tr>
+      </thead>
+      <tbody id="teklifBody"></tbody>
+    </table>
+    <div class="empty-state" id="teklifEmpty"><div class="icon">🎯</div>Henüz teklif kaydı yok</div>
+  </div>
+</div>
+
+<!-- ===== ANALİZ ===== -->
+
+<div class="tab-content" id="tab-analiz">
+  <div class="section-title">Analiz & Raporlar</div>
+
+  <!-- HATIRLATICILAR -->
+  <div id="reminderBox" style="margin-bottom:24px;display:none;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:#ef4444;margin-bottom:10px;">⚠️ DİKKAT — GECİKEN ÖDEMELER</div>
+    <div id="reminderList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+  <!-- ÖZET KARTLAR -->
+  <div class="summary-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px;">
+    <div class="sum-card"><div class="sum-label">Bu Ay Sipariş</div><div class="sum-value blue" id="an-bu-ay-satis">0</div></div>
+    <div class="sum-card"><div class="sum-label">Bu Ay Ciro</div><div class="sum-value" id="an-bu-ay-ciro">₺0</div></div>
+    <div class="sum-card"><div class="sum-label">Bu Ay Kar</div><div class="sum-value green" id="an-bu-ay-kar">₺0</div></div>
+    <div class="sum-card"><div class="sum-label">En Çok Satan Model</div><div class="sum-value blue" id="an-top-model" style="font-size:14px;">—</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px;">
+    <div class="card">
+      <div class="card-title">Aylık Ciro & Kar (Son 6 Ay)</div>
+      <div style="position:relative;height:220px;">
+        <canvas id="chartAylik"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Model Bazlı Satış Dağılımı</div>
+      <div style="position:relative;height:220px;">
+        <canvas id="chartModel"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;">
+    <div class="card" style="padding:0;overflow-x:auto;">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:#ef4444;">⏰ GECİKEN MÜŞTERİ ÖDEMELERİ</span>
+        <span id="geciken-badge" style="background:rgba(239,68,68,0.15);color:#ef4444;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;"></span>
+      </div>
+      <table>
+        <thead><tr><th>Müşteri</th><th>Model</th><th>Kalan</th><th>Geçen Gün</th></tr></thead>
+        <tbody id="gecikenBody"></tbody>
+      </table>
+      <div class="empty-state" id="gecikenEmpty" style="padding:24px;"><div class="icon">✅</div>Geciken ödeme yok</div>
+    </div>
+
+    <div class="card" style="padding:0;overflow-x:auto;">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);">
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--accent);">🏭 TEDARİKÇİ BORÇ DURUMU</span>
+      </div>
+      <table>
+        <thead><tr><th>Tedarikçi</th><th>Kategori</th><th>Net Durum</th></tr></thead>
+        <tbody id="tedBorcBody"></tbody>
+      </table>
+      <div class="empty-state" id="tedBorcEmpty" style="padding:24px;"><div class="icon">🏭</div>Tedarikçi kaydı yok</div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+
+
+
+<!-- ===== SETTINGS MODAL ===== -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('settingsModal')">✕</button>
+    <div class="modal-title">⚙️ Ayarlar</div>
+
+    <div class="info-box">
+      Google Sheets entegrasyonu için bir Google Apps Script Web App kurman gerekiyor. Aşağıdaki adımları izle:
+    </div>
+
+    <p style="font-size:13px;color:var(--muted);margin-bottom:8px;line-height:1.7">
+      1. <a href="https://script.google.com" target="_blank" style="color:var(--accent)">script.google.com</a>'a git<br>
+      2. Yeni proje oluştur → aşağıdaki kodu yapıştır<br>
+      3. "Yayınla" → "Web uygulaması olarak dağıt" → Erişim: <b>Herkese</b><br>
+      4. Oluşturulan URL'yi aşağıya yapıştır
+    </p>
+
+    <div class="code-block">function doPost(e) {
+  var ss = SpreadsheetApp.openById('SENIN_SHEET_ID');
+  var sheet = ss.getSheetByName('Siparişler') 
+             || ss.insertSheet('Siparişler');
+  var d = JSON.parse(e.postData.contents);
+  if(sheet.getLastRow()===0)
+    sheet.appendRow(['Tarih','Müşteri','Model',
+      'Spindle','Motor','Satış','Kar','Durum']);
+  sheet.appendRow([d.date,d.cust,d.model,
+    d.spindle,d.motor,d.satis,d.kar,d.status]);
+  return ContentService
+    .createTextOutput(JSON.stringify({ok:true}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</div>
+
+    <div class="form-row">
+      <label>Google Apps Script URL</label>
+      <input type="text" id="gsUrl" placeholder="https://script.google.com/macros/s/...">
+    </div>
+    <div id="syncStatus" style="margin-bottom:12px;"></div>
+
+    <div class="form-row">
+      <label>Aylık Hedef Kar (₺) — Varsayılan</label>
+      <input type="number" id="defaultTarget" value="1000000">
+    </div>
+
+    <div class="form-row">
+      <label>Firma Adı (WP mesajlarında çıkar)</label>
+      <input type="text" id="firmaAdiInput" placeholder="Denge CNC">
+    </div>
+
+    <button class="btn-primary" onclick="saveSettings()">💾 Kaydet</button>
+    <button class="btn-secondary" onclick="testSync()">🔗 Bağlantıyı Test Et</button>
+
+    <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;color:var(--accent);margin-bottom:14px;">💾 VERİ YEDEKLEMESİ</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6;">
+        Tüm siparişler, cariler ve tedarikçi verilerini JSON dosyası olarak indir. İstediğinde geri yükle.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button class="btn-primary" onclick="exportData()">⬇️ Dışa Aktar</button>
+        <button class="btn-secondary" onclick="document.getElementById('importFile').click()">⬆️ İçe Aktar</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <div id="importStatus" style="margin-top:10px;font-size:12px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── VERİ ───────────────────────────────────────────────────────────
+const products = [
+  { name:"45X60B",    cost:78666,  price:130000 },
+  { name:"60X80B",    cost:85692,  price:145000 },
+  { name:"80X120B",   cost:114932, price:190000 },
+  { name:"100X150B",  cost:133970, price:215000 },
+  { name:"100X220B",  cost:126441, price:255000 },
+  { name:"150X220B",  cost:141885, price:295000 },
+  { name:"150X300B",  cost:173340, price:320000 },
+  { name:"210X280B",  cost:173340, price:355000 },
+  { name:"210X280SB", cost:233340, price:415000 },
+  { name:"210X280V",  cost:216636, price:465000 },
+  { name:"210X280VS", cost:276636, price:525000 },
+  { name:"210X370B",  cost:193340, price:395000 },
+  { name:"210X370SB", cost:253340, price:460000 },
+  { name:"210X370V",  cost:241636, price:495000 },
+  { name:"210X370VS", cost:301636, price:560000 },
+];
+
+const useCaseDescriptions = {
+  mdf: `Makinemiz MDF, sunta ve melamin kaplı levhalarınızı yüksek hassasiyetle işler. Tek geçişte temiz ve pürüzsüz kesim yaparak hem zamandan hem de malzemeden tasarruf etmenizi sağlar. Mobilya üretiminizde işçilik yükünü azaltırken ürün kalitenizi bir üst seviyeye taşır.`,
+
+  aluminyum: `Rijit gövde yapısı ve güçlü spindlesiyle alüminyum profil ve levhaları rahatlıkla işler. Hassas kesim toleransları sayesinde her parça ilk seferinde doğru çıkar; fire oranınız belirgin şekilde düşer. Metal işleme süreçlerinizde güvenilir ve tutarlı bir çözüm arayanlar için uygun bir tercih.`,
+
+  ahsap: `Masif ahşap, kontrplak ve OSB gibi farklı malzemeleri yüksek hassasiyetle işler. Oyma, frezeleme ve profil çekme gibi karmaşık operasyonları kolayca gerçekleştirir. Marangozluk ve ahşap işleme atölyelerinde iş akışını hızlandıran, pratik bir çözüm sunar.`,
+
+  hobi: `Kullanımı kolay yapısı ve kompakt tasarımıyla atölye ve hobi projeleriniz için oldukça uygun. Ahşap tabela, hediyelik eşya veya kişiselleştirilmiş ürünler gibi çalışmalarda profesyonel sonuçlar elde etmenizi sağlar. Az bakım gerektiren yapısıyla uzun süre verimli kullanım imkânı sunar.`
+};
+
+let orders = JSON.parse(localStorage.getItem('cnc_orders') || '[]');
+let settings = JSON.parse(localStorage.getItem('cnc_settings') || '{}');
+let showCosts = false;
+let tableAdj = 0;
+
+// ─── UTILS ───────────────────────────────────────────────────────────
+function fmt(n) { return '₺' + Math.round(n).toLocaleString('tr-TR'); }
+
+function getFinalPrice(basePrice, adj) {
+  return basePrice * (1 + adj / 100);
+}
+
+// ─── TABS ────────────────────────────────────────────────────────────
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (tab === 'analiz') setTimeout(renderAnalizTab, 50);
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ─── FİYAT LİSTESİ ───────────────────────────────────────────────────
+function toggleCosts() {
+  showCosts = !showCosts;
+  const wrap = document.getElementById('priceTableWrap');
+  if (showCosts) wrap.classList.add('show-costs');
+  else wrap.classList.remove('show-costs');
+}
+
+function updateTableAdj(val) {
+  tableAdj = parseInt(val);
+  const el = document.getElementById('tableAdjVal');
+  const type = document.getElementById('tableAdjType');
+  if (tableAdj > 0) { el.style.color = 'var(--red)'; el.textContent = '+%' + tableAdj; type.textContent = '↑ ZAM'; }
+  else if (tableAdj < 0) { el.style.color = 'var(--green)'; el.textContent = '%' + tableAdj; type.textContent = '↓ İNDİRİM'; }
+  else { el.style.color = 'var(--accent)'; el.textContent = '%0'; type.textContent = 'Liste Fiyatı'; }
+  renderPriceTable();
+}
+
+function renderPriceTable() {
+  const tbody = document.getElementById('priceBody');
+  tbody.innerHTML = '';
+  products.forEach(p => {
+    const finalPrice = getFinalPrice(p.price, tableAdj);
+    const kar = finalPrice - p.cost;
+    const margin = (kar / finalPrice * 100).toFixed(1);
+    const badgeClass = margin >= 25 ? 'margin-good' : margin >= 15 ? 'margin-ok' : 'margin-low';
+    tbody.innerHTML += `
+      <tr>
+        <td><span class="model-name">${p.name}</span></td>
+        <td class="hidden-col cost-cell">${fmt(p.cost)}</td>
+        <td class="price-cell">${fmt(p.price)}</td>
+        <td class="discounted-cell">${fmt(finalPrice)}</td>
+        <td class="hidden-col" style="color:var(--green)">${fmt(kar)}</td>
+        <td class="hidden-col"><span class="margin-badge ${badgeClass}">%${margin}</span></td>
+      </tr>`;
+  });
+}
+
+// ─── HESAPLAYICI ─────────────────────────────────────────────────────
+function toggleUse(btn) {
+  btn.classList.toggle('active');
+}
+
+function getCheckedUses() {
+  return [...document.querySelectorAll('.use-btn.active')].map(b => b.dataset.val);
+}
+
+let priceMode = 'pct'; // 'pct' veya 'custom'
+
+function setPriceMode(mode) {
+  priceMode = mode;
+  document.getElementById('priceModePane-pct').style.display = mode === 'pct' ? '' : 'none';
+  document.getElementById('priceModePane-custom').style.display = mode === 'custom' ? '' : 'none';
+  document.getElementById('modeBtn-pct').classList.toggle('active', mode === 'pct');
+  document.getElementById('modeBtn-custom').classList.toggle('active', mode === 'custom');
+  calcPrice();
+}
+
+function getEffectivePrice(basePrice) {
+  if (priceMode === 'custom') {
+    const cp = parseFloat(document.getElementById('customPrice').value);
+    return cp > 0 ? cp : basePrice;
+  }
+  const adj = parseFloat(document.getElementById('calcAdj').value) || 0;
+  return getFinalPrice(basePrice, adj);
+}
+
+function calcPrice() {
+  const modelName = document.getElementById('modelSelect').value;
+  // Ödeme önizlemesini her zaman güncelle
+  const pesinatPctEl = document.getElementById('pesinatPct');
+  const kalanSelEl = document.getElementById('kalanOdeme');
+  if (pesinatPctEl && kalanSelEl) {
+    const pp = parseFloat(pesinatPctEl.value) || 0;
+    const kl = kalanSelEl.options[kalanSelEl.selectedIndex].text.replace('Kalan ','');
+    const prev = document.getElementById('payPreview');
+    if (prev && modelName) {
+      const p2 = products.find(x => x.name === modelName);
+      const fp2 = getEffectivePrice(p2.price);
+      const pesinatTutar = fp2 * pp / 100;
+      const kalanTutar = fp2 - pesinatTutar;
+      if (pp >= 100) prev.textContent = `→ Tamamı Peşin (${fmt(fp2)})`;
+      else if (pp === 0) prev.textContent = `→ Tamamı ${kl} (${fmt(fp2)})`;
+      else prev.textContent = `→ ${fmt(pesinatTutar)} Peşin + Kalan ${fmt(kalanTutar)} ${kl}`;
+    } else if (prev) {
+      if (pp >= 100) prev.textContent = '→ Tamamı Peşin';
+      else if (pp === 0) prev.textContent = '→ ' + kl;
+      else prev.textContent = `→ %${pp} Peşin + Kalan ${kl}`;
+    }
+  }
+  if (!modelName) { document.getElementById('calcResult').style.display='none'; return; }
+  const p = products.find(x => x.name === modelName);
+  const finalPrice = getEffectivePrice(p.price);
+  const kar = finalPrice - p.cost;
+  const margin = (kar / finalPrice * 100).toFixed(1);
+
+  // Yüzde modu badge ve ayar satırı
+  const adjRow = document.getElementById('adj-row-display');
+  if (priceMode === 'pct') {
+    const adj = parseFloat(document.getElementById('calcAdj').value) || 0;
+    const badge = document.getElementById('adjBadge');
+    if (adj > 0) { badge.className='adj-badge adj-positive'; badge.textContent='+%'+adj+' ZAM'; }
+    else if (adj < 0) { badge.className='adj-badge adj-negative'; badge.textContent='%'+adj+' İND'; }
+    else { badge.className='adj-badge adj-zero'; badge.textContent='%0'; }
+    if (adj !== 0) {
+      adjRow.style.display = 'flex';
+      document.getElementById('adj-label').textContent = adj > 0 ? 'Zam' : 'İndirim';
+      document.getElementById('res-adj').textContent = (adj > 0 ? '+' : '') + fmt(finalPrice - p.price);
+      document.getElementById('res-adj').style.color = adj > 0 ? 'var(--red)' : 'var(--green)';
+    } else { adjRow.style.display='none'; }
+  } else {
+    // Özel fiyat modu — farkı göster
+    const fark = finalPrice - p.price;
+    adjRow.style.display = 'flex';
+    document.getElementById('adj-label').textContent = fark >= 0 ? 'Liste Üzeri' : 'İndirim';
+    document.getElementById('res-adj').textContent = (fark >= 0 ? '+' : '') + fmt(fark);
+    document.getElementById('res-adj').style.color = fark >= 0 ? 'var(--red)' : 'var(--green)';
+  }
+
+  document.getElementById('res-liste').textContent = fmt(p.price);
+  document.getElementById('res-satis').textContent = fmt(finalPrice);
+  document.getElementById('res-kar').textContent = fmt(kar);
+  document.getElementById('res-margin').textContent = '%' + margin;
+  document.getElementById('calcResult').style.display = 'block';
+  calcTarget();
+}
+
+// ─── WHATSAPP ─────────────────────────────────────────────────────────
+function generateWP(type) {
+  const modelName = document.getElementById('modelSelect').value;
+  if (!modelName) { alert('Lütfen önce bir model seçin!'); return; }
+
+  const p = products.find(x => x.name === modelName);
+  const custName = document.getElementById('custName').value || 'Sayın Müşterimiz';
+  const firma = document.getElementById('firmName').value || 'Denge CNC';
+  const note = document.getElementById('calcNote').value;
+  const extraNote = document.getElementById('extraNote').value;
+  const spindle = document.getElementById('spindleSelect').value || 'Belirtilmedi';
+  const motor = document.getElementById('motorSelect').value || 'Belirtilmedi';
+  const finalPrice = getEffectivePrice(p.price);
+  const delivery = document.getElementById('deliveryDate').value;
+  const deliveryStr = delivery ? new Date(delivery).toLocaleDateString('tr-TR') : 'Belirtilmedi';
+  const today = new Date().toLocaleDateString('tr-TR');
+  const uses = getCheckedUses();
+
+  // Ödeme planı
+  const pesinatPct = parseFloat(document.getElementById('pesinatPct').value) || 0;
+  const kalanSel = document.getElementById('kalanOdeme');
+  const kalanLabel = kalanSel.options[kalanSel.selectedIndex].text.replace('Kalan ', '');
+  const pesinatTutar = finalPrice * pesinatPct / 100;
+  const kalanTutar = finalPrice - pesinatTutar;
+  let payLabel;
+  if (pesinatPct >= 100) {
+    payLabel = `Tamamı Peşin (${fmt(finalPrice)})`;
+  } else if (pesinatPct === 0) {
+    payLabel = `Tamamı ${kalanLabel} (${fmt(finalPrice)})`;
+  } else {
+    payLabel = `${fmt(pesinatTutar)} Peşin + Kalan ${fmt(kalanTutar)} ${kalanLabel}`;
+  }
+
+  // Aksesuar seçimleri
+  const aksesuarMap = {
+    'oto-takim':  '🔄 Otomatik Takım Değiştirme',
+    'vakum-tabla':'💨 Vakum Tabla',
+    'toz-emme':   '🌀 Toz Emme Ünitesi',
+    'su-sogutma': '💧 Su Soğutma Aparatı',
+    '4-eksen':    '🔩 4. Eksen Divizör'
+  };
+  const secilenAksesuarlar = [...document.querySelectorAll('[data-val]')]
+    .filter(b => b.classList.contains('active') && aksesuarMap[b.dataset.val])
+    .map(b => aksesuarMap[b.dataset.val]);
+
+  let text = '';
+
+  if (type === 'musteri') {
+    let useDesc = '';
+    if (uses.length > 0) {
+      useDesc = '\n\n━━━━━━━━━━━━━━━━━━\n📌 Bu makine sizin için ne yapabilir?\n\n' +
+        uses.map(u => useCaseDescriptions[u]).join('\n\n');
+    }
+
+    text = `Sayın ${custName},
+
+${firma} olarak size özel hazırladığımız teklifimizi iletmek istedik.
+
+🤖 *CNC ROUTER TEKLİFİ*
+━━━━━━━━━━━━━━━━━━
+📦 Model: *${p.name}*
+⚙️ Spindle: *${spindle}*
+🔩 Eksen Motoru: *${motor}*
+${secilenAksesuarlar.length > 0 ? '🧰 Aksesuarlar:\n' + secilenAksesuarlar.map(a => '   ✅ ' + a).join('\n') : ''}
+━━━━━━━━━━━━━━━━━━
+💰 *Teklif Fiyatı: ${fmt(finalPrice)}*
+💳 Ödeme: ${payLabel}
+📅 Tarih: ${today}
+${delivery ? '🚚 Tahmini Teslim: ' + deliveryStr : ''}
+${note ? '📝 Not: ' + note : ''}${useDesc}
+
+━━━━━━━━━━━━━━━━━━
+Aklınıza takılan her konuda bize ulaşabilirsiniz.
+
+*${firma}*`;
+
+  } else {
+    // EKİP İŞ EMRİ — fiyat yok
+    const aksesuarSatir = secilenAksesuarlar.length > 0
+      ? '\n📦 Aksesuarlar:\n' + secilenAksesuarlar.map(a => '   ✅ ' + a).join('\n')
+      : '\n📦 Aksesuarlar: Yok';
+
+    text = `🔧 *İŞ EMRİ — ${today}*
+━━━━━━━━━━━━━━━━━━
+👤 Müşteri: *${custName}*
+📦 Model: *${p.name}*
+━━━━━━━━━━━━━━━━━━
+⚡ Spindle Motoru: *${spindle}*
+🔩 Eksen Motoru: *${motor}*
+${uses.length > 0 ? '🎯 Kullanım: ' + uses.map(u => ({mdf:'MDF/Sunta',aluminyum:'Alüminyum',ahsap:'Masif Ahşap',hobi:'Hobi'}[u])).join(' + ') : ''}${aksesuarSatir}
+━━━━━━━━━━━━━━━━━━
+🚚 *Teslim Tarihi: ${deliveryStr}*
+${note ? '📝 Müşteri Notu: ' + note : ''}
+${extraNote ? '🛠️ Üretim Notu: ' + extraNote : ''}
+━━━━━━━━━━━━━━━━━━
+✅ Üretim başlayabilir.
+
+*${firma} · Satış Ekibi*`;
+  }
+
+  const previewId = type === 'musteri' ? 'wpMusteriPreview' : 'wpEkipPreview';
+  const copyId = type === 'musteri' ? 'wpMusteriCopy' : 'wpEkipCopy';
+  const preview = document.getElementById(previewId);
+  preview.textContent = text;
+  preview.classList.add('show');
+  document.getElementById(copyId).style.display = 'flex';
+}
+
+function copyWP(type) {
+  const previewId = type === 'musteri' ? 'wpMusteriPreview' : 'wpEkipPreview';
+  const copyId = type === 'musteri' ? 'wpMusteriCopy' : 'wpEkipCopy';
+  const text = document.getElementById(previewId).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById(copyId);
+    const orig = btn.textContent;
+    btn.textContent = '✅ Kopyalandı!';
+    setTimeout(() => { btn.textContent = orig; }, 2000);
+  });
+}
+
+// ─── SİPARİŞ EKLE ────────────────────────────────────────────────────
+function addToOrder() {
+  const modelName = document.getElementById('modelSelect').value;
+  const custName = document.getElementById('custName').value;
+  if (!modelName || !custName) { alert('Model ve müşteri adı gerekli!'); return; }
+  const p = products.find(x => x.name === modelName);
+  const satis = getEffectivePrice(p.price);
+  const kar = satis - p.cost;
+  const spindle = document.getElementById('spindleSelect').value;
+  const motor = document.getElementById('motorSelect').value;
+  const delivery = document.getElementById('deliveryDate').value;
+  const order = {
+    id: Date.now(), cust: custName, model: modelName,
+    satis, kar, spindle, motor, delivery,
+    status: 'pending', date: new Date().toLocaleDateString('tr-TR')
+  };
+  orders.push(order);
+  saveOrders();
+  syncToSheets(order);
+  renderOrders();
+  // Switch to siparis tab
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-siparis').classList.add('active');
+  document.querySelectorAll('.tab-btn')[2].classList.add('active');
+}
+
+function addOrder() {
+  const cust = document.getElementById('ord-cust').value;
+  const tel = document.getElementById('ord-tel').value;
+  const model = document.getElementById('ord-model').value;
+  const status = document.getElementById('ord-status').value;
+  const adj = parseFloat(document.getElementById('ord-adj').value) || 0;
+  if (!cust || !model) { alert('Müşteri ve model gerekli!'); return; }
+  const p = products.find(x => x.name === model);
+  const satis = getFinalPrice(p.price, adj);
+  const kar = satis - p.cost;
+  const order = { id: Date.now(), cust, tel, model, satis, kar, spindle:'', motor:'', delivery:'', status, date: new Date().toLocaleDateString('tr-TR') };
+  orders.push(order);
+  saveOrders();
+  syncToSheets(order);
+  renderOrders();
+  document.getElementById('ord-cust').value = '';
+  document.getElementById('ord-tel').value = '';
+  document.getElementById('ord-adj').value = '0';
+}
+
+function deleteOrder(id) { orders = orders.filter(o => o.id !== id); saveOrders(); renderOrders(); }
+
+function changeStatus(id, status) {
+  const o = orders.find(x => x.id === id);
+  if (o) { o.status = status; saveOrders(); renderOrders(); }
+}
+
+function saveOrders() { localStorage.setItem('cnc_orders', JSON.stringify(orders)); }
+
+// ─── SİPARİŞTEN WP MESAJI ─────────────────────────────────────────────
+function wpSiparisMusteri(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  const firma = settings.firmaAdi || 'Denge CNC';
+  const today = new Date().toLocaleDateString('tr-TR');
+  const statusLabel = { pending:'Sipariş Alındı', production:'Üretimde', shipped:'Teslime Hazır', cancelled:'İptal' };
+
+  const text = `Sayın ${o.cust},
+
+${firma} olarak siparişinize ilişkin bilgilendirme yapmak istedik.
+
+🤖 *CNC ROUTER TEKLİFİ*
+━━━━━━━━━━━━━━━━━━
+📦 Model: *${o.model}*
+${o.spindle ? '⚙️ Spindle: *' + o.spindle + '*' : ''}
+${o.motor ? '🔩 Eksen Motoru: *' + o.motor + '*' : ''}
+━━━━━━━━━━━━━━━━━━
+💰 *Satış Fiyatı: ${fmt(o.satis)}*
+📅 Sipariş Tarihi: ${o.date}
+🔄 Durum: *${statusLabel[o.status] || o.status}*
+${o.delivery ? '🚚 Teslim: ' + o.delivery : ''}
+━━━━━━━━━━━━━━━━━━
+Herhangi bir sorunuz için her zaman yanınızdayız.
+
+*${firma}*`;
+
+  copyAndAlert(text, '📱 Müşteri teklifi kopyalandı!');
+}
+
+function wpSiparisEkip(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  const firma = settings.firmaAdi || 'Denge CNC';
+  const today = new Date().toLocaleDateString('tr-TR');
+
+  const text = `🔧 *İŞ EMRİ — ${today}*
+━━━━━━━━━━━━━━━━━━
+👤 Müşteri: *${o.cust}*
+${o.tel ? '📞 Tel: ' + o.tel : ''}
+📦 Model: *${o.model}*
+━━━━━━━━━━━━━━━━━━
+${o.spindle ? '⚡ Spindle: *' + o.spindle + '*' : ''}
+${o.motor ? '🔩 Eksen Motoru: *' + o.motor + '*' : ''}
+${o.delivery ? '🚚 Teslim Tarihi: *' + o.delivery + '*' : ''}
+━━━━━━━━━━━━━━━━━━
+✅ Üretim başlayabilir.
+
+*${firma} · Satış Ekibi*`;
+
+  copyAndAlert(text, '🔧 İş emri kopyalandı!');
+}
+
+function copyAndAlert(text, msg) {
+  navigator.clipboard.writeText(text).then(() => showToast(msg, '#25d366'));
+}
+
+function showToast(msg, color='#25d366') {
+  const toast = document.createElement('div');
+  toast.textContent = msg;
+  toast.style.cssText = `position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:${color};color:#fff;padding:12px 24px;border-radius:30px;
+    font-family:'DM Sans',sans-serif;font-weight:700;font-size:14px;
+    z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.3);transition:opacity 0.3s;`;
+  document.body.appendChild(toast);
+  setTimeout(() => { toast.style.opacity='0'; setTimeout(() => toast.remove(), 300); }, 2200);
+}
+
+const statusMap = {
+  pending: ['Beklemede', 'status-pending'],
+  production: ['Üretimde', 'status-production'],
+  shipped: ['Teslim Edildi', 'status-shipped'],
+  cancelled: ['İptal', 'status-cancelled']
+};
+const nextStatus = { pending:'production', production:'shipped', shipped:'pending', cancelled:'pending' };
+
+function renderOrders() {
+  const tbody = document.getElementById('orderBody');
+  const empty = document.getElementById('emptyOrders');
+  tbody.innerHTML = '';
+
+  // Tarih filtresi
+  const bas = document.getElementById('filterBaslangic')?.value;
+  const bit = document.getElementById('filterBitis')?.value;
+
+  function parseOrderDate(dateStr) {
+    if (!dateStr) return null;
+    const p = dateStr.split('.');
+    if (p.length === 3) return new Date(parseInt(p[2]), parseInt(p[1])-1, parseInt(p[0]));
+    return new Date(dateStr);
+  }
+
+  const filtered = orders.filter(o => {
+    if (!bas && !bit) return true;
+    const d = parseOrderDate(o.date);
+    if (!d) return true;
+    if (bas && d < new Date(bas)) return false;
+    if (bit && d > new Date(bit + 'T23:59:59')) return false;
+    return true;
+  });
+
+  // Filtre etiketi
+  const lbl = document.getElementById('filterLabel');
+  if (lbl) {
+    if (bas || bit) lbl.textContent = `${bas||'...'} → ${bit||'...'} · ${filtered.length} sipariş`;
+    else lbl.textContent = '';
+  }
+
+  empty.style.display = filtered.length === 0 ? 'block' : 'none';
+
+  let totalCiro = 0, totalKar = 0;
+  filtered.forEach((o, i) => {
+    totalCiro += o.satis;
+    if (o.status !== 'cancelled') totalKar += o.kar;
+    const [label, cls] = statusMap[o.status] || ['?',''];
+    tbody.innerHTML += `<tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td style="font-weight:500;font-family:'DM Sans',sans-serif">${o.cust}</td>
+      <td style="color:var(--muted);font-size:12px">${o.tel||'-'}</td>
+      <td class="model-name">${o.model}</td>
+      <td style="color:var(--muted);font-size:11px">${o.spindle||'-'}</td>
+      <td style="color:var(--muted);font-size:11px">${o.motor||'-'}</td>
+      <td class="price-cell">${fmt(o.satis)}</td>
+      <td style="color:var(--green)">${fmt(o.kar)}</td>
+      <td style="color:var(--muted);font-size:11px">${o.date}</td>
+      <td><span class="status-badge ${cls}">${label}</span></td>
+      <td style="white-space:nowrap;">
+        <button class="stat-btn" style="background:rgba(37,211,102,0.1);border-color:rgba(37,211,102,0.3);color:#25d366;margin-bottom:3px;" onclick="wpSiparisMusteri(${o.id})" title="Müşteri Teklifi">📱 Teklif</button>
+        <button class="stat-btn" style="background:rgba(96,165,250,0.1);border-color:rgba(96,165,250,0.3);color:#60a5fa;" onclick="wpSiparisEkip(${o.id})" title="Ekip İş Emri">🔧 İş Emri</button>
+      </td>
+      <td>
+        <button class="stat-btn" onclick="changeStatus(${o.id},'${nextStatus[o.status]}')">→</button>
+        <button class="del-btn" onclick="deleteOrder(${o.id})">✕</button>
+      </td>
+    </tr>`;
+  });
+
+  const target = parseInt(document.getElementById('targetProfit')?.value || settings.defaultTarget || 1000000);
+  const kalan = Math.max(0, target - totalKar);
+  const pct = Math.min(100, (totalKar / target * 100)).toFixed(1);
+
+  document.getElementById('sum-total').textContent = filtered.length;
+  document.getElementById('sum-ciro').textContent = fmt(totalCiro);
+  document.getElementById('sum-kar').textContent = fmt(totalKar);
+  document.getElementById('sum-kalan').textContent = kalan > 0 ? fmt(kalan) : '🎉 HEDEF AŞILDI!';
+  document.getElementById('sum-kalan').style.color = kalan <= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('sum-progress-txt').textContent = '%' + pct + ' tamamlandı';
+  document.getElementById('progressFill').style.width = pct + '%';
+  const avgMargin = totalCiro > 0 ? (totalKar / totalCiro * 100).toFixed(1) : 0;
+  document.getElementById('sum-margin').textContent = '%' + avgMargin;
+
+  // Ay sonuna kalan gün
+  const now = new Date();
+  const ayBitis = new Date(now.getFullYear(), now.getMonth() + 1, 0); // ayın son günü
+  const kalanGun = Math.ceil((ayBitis - now) / 86400000);
+  const ayIsimleri = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  document.getElementById('sum-kalan-gun').textContent = kalanGun + ' gün';
+  document.getElementById('sum-kalan-gun').style.color = kalanGun <= 7 ? '#ef4444' : kalanGun <= 14 ? '#f0a500' : '#60a5fa';
+  document.getElementById('sum-ay-bitis').textContent = ayBitis.getDate() + ' ' + ayIsimleri[ayBitis.getMonth()] + '\'a kadar';
+}
+
+function setThisMonth() {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  const first = `${y}-${String(m+1).padStart(2,'0')}-01`;
+  const last = `${y}-${String(m+1).padStart(2,'0')}-${new Date(y,m+1,0).getDate()}`;
+  document.getElementById('filterBaslangic').value = first;
+  document.getElementById('filterBitis').value = last;
+  renderOrders();
+}
+
+function clearFilter() {
+  document.getElementById('filterBaslangic').value = '';
+  document.getElementById('filterBitis').value = '';
+  renderOrders();
+}
+
+// ─── HEDEF KAR ANALİZİ ───────────────────────────────────────────────
+function calcTarget() {
+  const target = parseInt(document.getElementById('targetProfit').value) || 1000000;
+  const adj = parseFloat(document.getElementById('calcAdj').value) || 0;
+  let totalKar = 0, totalCiro = 0;
+  orders.filter(o => o.status !== 'cancelled').forEach(o => { totalKar += o.kar; totalCiro += o.satis; });
+
+  let totalMargin = 0;
+  products.forEach(p => {
+    const fp = getFinalPrice(p.price, adj);
+    totalMargin += (fp - p.cost) / fp;
+  });
+  const avgMargin = totalMargin / products.length;
+  const reqCiro = target / avgMargin;
+  const avgPrice = products.reduce((s, p) => s + getFinalPrice(p.price, adj), 0) / products.length;
+  const reqMakine = reqCiro / avgPrice;
+  const kalan = Math.max(0, target - totalKar);
+  const pct = Math.min(100, (totalKar / target * 100)).toFixed(1);
+
+  document.getElementById('targetResult').innerHTML = `
+    <div class="result-row">
+      <span class="label">Mevcut Kar</span>
+      <span class="value" style="color:var(--green)">${fmt(totalKar)}</span>
+    </div>
+    <div class="result-row">
+      <span class="label" style="color:var(--red);font-weight:600">Hedefe Kalan</span>
+      <span class="value" style="color:var(--red);font-size:16px">${kalan > 0 ? fmt(kalan) : '🎉 Hedef Aşıldı!'}</span>
+    </div>
+    <div style="margin:8px 0">
+      <div style="font-size:10px;color:var(--muted);margin-bottom:4px">%${pct} tamamlandı</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="result-row">
+      <span class="label">Ort. Kar Marjı</span>
+      <span class="value" style="color:var(--accent)">%${(avgMargin*100).toFixed(1)}</span>
+    </div>
+    <div class="result-row">
+      <span class="label">Hedef için Gereken Ciro</span>
+      <span class="value" style="color:var(--blue)">${fmt(reqCiro)}</span>
+    </div>
+    <div class="result-row highlight">
+      <span class="label">Gereken Makine Sayısı</span>
+      <span class="value">~${reqMakine.toFixed(1)} adet</span>
+    </div>
+  `;
+  renderOrders();
+}
+
+// ─── GOOGLE SHEETS SYNC ───────────────────────────────────────────────
+async function syncToSheets(order) {
+  const url = settings.gsUrl;
+  if (!url) return;
+  try {
+    await fetch(url, {
+      method: 'POST',
+      body: JSON.stringify(order),
+      headers: { 'Content-Type': 'application/json' }
+    });
+  } catch(e) { console.log('Sheets sync failed:', e); }
+}
+
+async function testSync() {
+  const url = document.getElementById('gsUrl').value;
+  if (!url) { alert('URL boş!'); return; }
+  const status = document.getElementById('syncStatus');
+  status.innerHTML = '<span class="sync-badge sync-ok">Test ediliyor...</span>';
+  try {
+    await fetch(url, { method:'POST', body:JSON.stringify({test:true,date:'test'}), headers:{'Content-Type':'application/json'} });
+    status.innerHTML = '<span class="sync-badge sync-ok">✅ Bağlantı başarılı!</span>';
+  } catch(e) {
+    status.innerHTML = '<span class="sync-badge sync-err">❌ Bağlantı hatası — CORS normal olabilir, kaydet ve dene.</span>';
+  }
+}
+
+function saveSettings() {
+  settings.gsUrl = document.getElementById('gsUrl').value;
+  settings.defaultTarget = parseInt(document.getElementById('defaultTarget').value) || 1000000;
+  settings.firmaAdi = document.getElementById('firmaAdiInput').value || 'Denge CNC';
+  localStorage.setItem('cnc_settings', JSON.stringify(settings));
+  closeModal('settingsModal');
+  renderOrders();
+}
+
+// ─── VERİ YEDEKLEME ───────────────────────────────────────────────────
+function exportData() {
+  const data = {
+    version: 1,
+    tarih: new Date().toLocaleString('tr-TR'),
+    orders,
+    cariler,
+    tedList,
+    teklifler,
+    settings
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const gun = new Date().toLocaleDateString('tr-TR').replace(/\./g,'-');
+  a.download = `denge-cnc-yedek-${gun}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ Veriler dışa aktarıldı!', '#22c55e');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.version) throw new Error('Geçersiz dosya');
+
+      if (data.orders)    { orders    = data.orders;    localStorage.setItem('cnc_orders',    JSON.stringify(orders)); }
+      if (data.cariler)   { cariler   = data.cariler;   localStorage.setItem('cnc_cariler',   JSON.stringify(cariler)); }
+      if (data.tedList)   { tedList   = data.tedList;   localStorage.setItem('cnc_tedList',   JSON.stringify(tedList)); }
+      if (data.teklifler) { teklifler = data.teklifler; localStorage.setItem('cnc_teklifler', JSON.stringify(teklifler)); }
+      if (data.settings)  { settings  = data.settings;  localStorage.setItem('cnc_settings',  JSON.stringify(settings)); }
+
+      renderOrders();
+      renderCariList();
+      renderTedList();
+      renderTeklifler();
+      renderGenelOzet();
+      loadSettings();
+
+      const status = document.getElementById('importStatus');
+      status.innerHTML = `<span style="color:#22c55e;font-weight:600">✅ Yüklendi! ${data.tarih ? '('+data.tarih+')' : ''}</span>`;
+      showToast('✅ Veriler başarıyla yüklendi!', '#22c55e');
+    } catch(err) {
+      const status = document.getElementById('importStatus');
+      status.innerHTML = `<span style="color:#ef4444">❌ Hata: Geçersiz yedek dosyası</span>`;
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// ─── POPULATE SELECTS ─────────────────────────────────────────────────
+function populateSelects() {
+  ['modelSelect','ord-model'].forEach(id => {
+    const sel = document.getElementById(id);
+    products.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.name;
+      opt.textContent = p.name + ' — ' + fmt(p.price);
+      sel.appendChild(opt);
+    });
+  });
+  setTimeout(wrapSelects, 10);
+}
+
+// ─── LOAD SETTINGS ────────────────────────────────────────────────────
+function loadSettings() {
+  if (settings.gsUrl) document.getElementById('gsUrl').value = settings.gsUrl;
+  if (settings.defaultTarget) document.getElementById('defaultTarget').value = settings.defaultTarget;
+  if (settings.firmaAdi) document.getElementById('firmaAdiInput').value = settings.firmaAdi;
+}
+
+// ─── CARİLER ──────────────────────────────────────────────────────────
+let cariler = JSON.parse(localStorage.getItem('cnc_cariler') || '[]');
+let seciliCariId = null;
+
+function saveCari() { localStorage.setItem('cnc_cariler', JSON.stringify(cariler)); }
+
+function addCari() {
+  const ad = document.getElementById('cari-ad').value.trim();
+  if (!ad) { alert('Ad Soyad gerekli!'); return; }
+  const cari = {
+    id: Date.now(),
+    ad,
+    firma: document.getElementById('cari-firma').value.trim(),
+    vergino: document.getElementById('cari-vergino').value.trim(),
+    tel: document.getElementById('cari-tel').value.trim(),
+    sehir: document.getElementById('cari-sehir').value.trim(),
+    satislar: []
+  };
+  cariler.push(cari);
+  saveCari();
+  ['cari-ad','cari-firma','cari-vergino','cari-tel','cari-sehir'].forEach(id => document.getElementById(id).value = '');
+  renderCariList();
+  selectCari(cari.id);
+}
+
+function deleteCari() {
+  if (!confirm('Bu müşteriyi silmek istediğine emin misin?')) return;
+  cariler = cariler.filter(c => c.id !== seciliCariId);
+  seciliCariId = null;
+  saveCari();
+  renderCariList();
+  document.getElementById('cariDetay').style.display = 'none';
+  document.getElementById('cariEmpty').style.display = 'flex';
+  renderGenelOzet();
+}
+
+function selectCari(id) {
+  seciliCariId = id;
+  const c = cariler.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('det-ad').textContent = c.ad;
+  document.getElementById('det-firma').textContent = c.firma || '—';
+  document.getElementById('det-tel').textContent = c.tel || '—';
+  document.getElementById('det-sehir').textContent = c.sehir || '—';
+  document.getElementById('det-vergino').textContent = c.vergino ? 'VKN: ' + c.vergino : '—';
+  document.getElementById('cariDetay').style.display = 'flex';
+  document.getElementById('cariEmpty').style.display = 'none';
+  document.getElementById('satis-tarih').value = new Date().toISOString().split('T')[0];
+  renderSatislar(c);
+  renderCariOzetDetay(c);
+  // Aktif satır vurgula
+  document.querySelectorAll('.cari-row').forEach(r => r.classList.remove('cari-active'));
+  const row = document.querySelector(`.cari-row[data-id="${id}"]`);
+  if (row) row.classList.add('cari-active');
+}
+
+function renderCariList() {
+  const ara = document.getElementById('cari-ara').value.toLowerCase();
+  const liste = document.getElementById('cariListesi');
+  const filtered = cariler.filter(c =>
+    c.ad.toLowerCase().includes(ara) ||
+    (c.firma||'').toLowerCase().includes(ara) ||
+    (c.sehir||'').toLowerCase().includes(ara)
+  );
+  if (filtered.length === 0) {
+    liste.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">Müşteri bulunamadı</div>';
+    return;
+  }
+  liste.innerHTML = filtered.map(c => {
+    const toplam = (c.satislar||[]).reduce((s,x) => s + x.fiyat, 0);
+    const odenen = (c.satislar||[]).reduce((s,x) => s + x.odenen, 0);
+    const kalan = toplam - odenen;
+    const isActive = c.id === seciliCariId ? 'cari-active' : '';
+    const nameColor = c.id === seciliCariId ? 'color:var(--accent)' : '';
+    return `<div class="cari-row ${isActive}" data-id="${c.id}" onclick="selectCari(${c.id})">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:700;font-size:14px;${nameColor}">${c.ad}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">${c.firma||''} ${c.sehir ? '· '+c.sehir : ''}</div>
+        </div>
+        <div style="text-align:right;">
+          ${kalan > 0 ? `<div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--red);font-weight:700">${fmt(kalan)}</div><div style="font-size:10px;color:var(--muted)">borç</div>` : `<div style="font-size:11px;color:var(--green)">✓ Kapandı</div>`}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  renderGenelOzet();
+}
+
+function renderCariOzetDetay(c) {
+  const toplam = (c.satislar||[]).reduce((s,x) => s + x.fiyat, 0);
+  const odenen = (c.satislar||[]).reduce((s,x) => s + x.odenen, 0);
+  const kalan = toplam - odenen;
+  document.getElementById('det-toplam').textContent = fmt(toplam);
+  document.getElementById('det-odenen').textContent = fmt(odenen);
+  document.getElementById('det-kalan').textContent = fmt(kalan);
+  document.getElementById('det-kalan').style.color = kalan > 0 ? 'var(--red)' : 'var(--green)';
+}
+
+// ─── ALT SEKME ────────────────────────────────────────────────────────
+function switchSubTab(tab) {
+  document.getElementById('panel-musteri').style.display = tab === 'musteri' ? 'block' : 'none';
+  document.getElementById('panel-tedarikci').style.display = tab === 'tedarikci' ? 'block' : 'none';
+  document.getElementById('subtab-musteri').classList.toggle('active', tab === 'musteri');
+  document.getElementById('subtab-tedarikci').classList.toggle('active', tab === 'tedarikci');
+}
+
+// ─── TEDARİKÇİLER ─────────────────────────────────────────────────────
+let tedList = JSON.parse(localStorage.getItem('cnc_tedList') || '[]');
+let seciliTedId = null;
+
+function saveTed() { localStorage.setItem('cnc_tedList', JSON.stringify(tedList)); }
+
+function addTedarikci() {
+  const firma = document.getElementById('ted-firma').value.trim();
+  if (!firma) { alert('Firma adı gerekli!'); return; }
+  const ted = {
+    id: Date.now(),
+    firma,
+    yetkili: document.getElementById('ted-yetkili').value.trim(),
+    tel: document.getElementById('ted-tel').value.trim(),
+    sehir: document.getElementById('ted-sehir').value.trim(),
+    kategori: document.getElementById('ted-kategori').value.trim(),
+    faturalar: []
+  };
+  tedList.push(ted);
+  saveTed();
+  ['ted-firma','ted-yetkili','ted-tel','ted-sehir','ted-kategori'].forEach(id => document.getElementById(id).value = '');
+  renderTedList();
+  selectTed(ted.id);
+}
+
+function deleteTedarikci() {
+  if (!confirm('Bu tedarikçiyi silmek istediğine emin misin?')) return;
+  tedList = tedList.filter(t => t.id !== seciliTedId);
+  seciliTedId = null;
+  saveTed();
+  renderTedList();
+  document.getElementById('tedDetay').style.display = 'none';
+  document.getElementById('tedEmpty').style.display = 'flex';
+  renderGenelOzet();
+}
+
+function selectTed(id) {
+  seciliTedId = id;
+  const t = tedList.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('ted-det-firma').textContent = t.firma;
+  document.getElementById('ted-det-kategori').textContent = t.kategori || '—';
+  document.getElementById('ted-det-tel').textContent = t.tel || '—';
+  document.getElementById('ted-det-sehir').textContent = t.sehir || '—';
+  document.getElementById('ted-det-yetkili').textContent = t.yetkili || '—';
+  document.getElementById('tedDetay').style.display = 'flex';
+  document.getElementById('tedEmpty').style.display = 'none';
+  document.getElementById('fatura-tarih').value = new Date().toISOString().split('T')[0];
+  document.getElementById('ted-odeme-tarih').value = new Date().toISOString().split('T')[0];
+  renderFaturalar(t);
+  renderTedOdemeler(t);
+  renderTedOzetDetay(t);
+  document.querySelectorAll('.ted-row').forEach(r => r.classList.remove('cari-active'));
+  const row = document.querySelector(`.ted-row[data-id="${id}"]`);
+  if (row) row.classList.add('cari-active');
+}
+
+function renderTedList() {
+  const ara = (document.getElementById('ted-ara')?.value || '').toLowerCase();
+  const liste = document.getElementById('tedListesi');
+  const filtered = tedList.filter(t =>
+    t.firma.toLowerCase().includes(ara) ||
+    (t.kategori||'').toLowerCase().includes(ara) ||
+    (t.sehir||'').toLowerCase().includes(ara)
+  );
+  if (filtered.length === 0) {
+    liste.innerHTML = '<div style="padding:20px;text-align:center;color:#6b7280;font-size:13px">Tedarikçi bulunamadı</div>';
+    renderGenelOzet(); return;
+  }
+  liste.innerHTML = filtered.map(t => {
+    const toplam = (t.faturalar||[]).reduce((s,x) => s + x.tutar, 0);
+    const odenen = (t.faturalar||[]).reduce((s,x) => s + x.odenen, 0);
+    const kalan = toplam - odenen;
+    const isActive = t.id === seciliTedId ? 'cari-active' : '';
+    const nameColor = t.id === seciliTedId ? 'color:#f0a500' : '';
+    return `<div class="cari-row ted-row ${isActive}" data-id="${t.id}" onclick="selectTed(${t.id})">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:700;font-size:14px;${nameColor}">${t.firma}</div>
+          <div style="font-size:11px;color:#6b7280;margin-top:2px">${t.kategori||''} ${t.sehir ? '· '+t.sehir : ''}</div>
+        </div>
+        <div style="text-align:right;">
+          ${kalan > 0
+            ? `<div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#ef4444;font-weight:700">${fmt(kalan)}</div><div style="font-size:10px;color:#6b7280">borç</div>`
+            : `<div style="font-size:11px;color:#22c55e">✓ Kapandı</div>`}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  renderGenelOzet();
+}
+
+function renderTedOzetDetay(t) {
+  const toplamFatura = (t.faturalar||[]).reduce((s,x) => s + x.tutar, 0);
+  const toplamOdeme = (t.odemeler||[]).reduce((s,x) => s + x.tutar, 0);
+  const net = toplamOdeme - toplamFatura;
+  document.getElementById('ted-det-toplam').textContent = fmt(toplamFatura);
+  document.getElementById('ted-det-odenen').textContent = fmt(toplamOdeme);
+  document.getElementById('ted-det-fatura-adet').textContent = (t.faturalar||[]).length;
+  const kalanEl = document.getElementById('ted-det-kalan');
+  const labelEl = document.getElementById('ted-det-kalan-label');
+  if (net < 0) {
+    kalanEl.textContent = fmt(Math.abs(net));
+    kalanEl.style.color = '#ef4444';
+    kalanEl.parentElement.style.background = 'rgba(239,68,68,0.08)';
+    kalanEl.parentElement.style.border = '1px solid rgba(239,68,68,0.2)';
+    labelEl.textContent = '🔴 Borçlusun';
+  } else if (net > 0) {
+    kalanEl.textContent = '+' + fmt(net);
+    kalanEl.style.color = '#22c55e';
+    kalanEl.parentElement.style.background = 'rgba(34,197,94,0.08)';
+    kalanEl.parentElement.style.border = '1px solid rgba(34,197,94,0.2)';
+    labelEl.textContent = '🟢 Avans / Alacaklısın';
+  } else {
+    kalanEl.textContent = '₺0';
+    kalanEl.style.color = '#6b7280';
+    labelEl.textContent = '✓ Kapalı';
+  }
+}
+
+function addFatura() {
+  const t = tedList.find(x => x.id === seciliTedId);
+  if (!t) return;
+  const aciklama = document.getElementById('fatura-aciklama').value.trim();
+  const tutar = parseFloat(document.getElementById('fatura-tutar').value);
+  const tarih = document.getElementById('fatura-tarih').value;
+  if (!aciklama || !tutar) { alert('Açıklama ve tutar gerekli!'); return; }
+  if (!t.faturalar) t.faturalar = [];
+  t.faturalar.push({ id: Date.now(), aciklama, tutar, tarih });
+  saveTed();
+  renderFaturalar(t);
+  renderTedOzetDetay(t);
+  renderTedList();
+  document.getElementById('fatura-aciklama').value = '';
+  document.getElementById('fatura-tutar').value = '';
+}
+
+function addTedOdeme() {
+  const t = tedList.find(x => x.id === seciliTedId);
+  if (!t) return;
+  const aciklama = document.getElementById('ted-odeme-aciklama').value.trim() || 'Ödeme';
+  const tutar = parseFloat(document.getElementById('ted-odeme-tutar').value);
+  const tarih = document.getElementById('ted-odeme-tarih').value;
+  if (!tutar) { alert('Tutar gerekli!'); return; }
+  if (!t.odemeler) t.odemeler = [];
+  t.odemeler.push({ id: Date.now(), aciklama, tutar, tarih: tarih ? new Date(tarih).toLocaleDateString('tr-TR') : new Date().toLocaleDateString('tr-TR') });
+  saveTed();
+  renderTedOdemeler(t);
+  renderTedOzetDetay(t);
+  renderTedList();
+  document.getElementById('ted-odeme-aciklama').value = '';
+  document.getElementById('ted-odeme-tutar').value = '';
+}
+
+function deleteFatura(faturaId) {
+  const t = tedList.find(x => x.id === seciliTedId);
+  t.faturalar = t.faturalar.filter(f => f.id !== faturaId);
+  saveTed(); renderFaturalar(t); renderTedOzetDetay(t); renderTedList();
+}
+
+function deleteTedOdeme(odemeId) {
+  const t = tedList.find(x => x.id === seciliTedId);
+  t.odemeler = t.odemeler.filter(o => o.id !== odemeId);
+  saveTed(); renderTedOdemeler(t); renderTedOzetDetay(t); renderTedList();
+}
+
+function renderFaturalar(t) {
+  const tbody = document.getElementById('faturaBody');
+  const empty = document.getElementById('emptyFatura');
+  const faturalar = t.faturalar || [];
+  empty.style.display = faturalar.length === 0 ? 'block' : 'none';
+  tbody.innerHTML = faturalar.map(f => `<tr>
+    <td style="color:#6b7280;font-size:11px">${f.tarih||'-'}</td>
+    <td style="font-family:'DM Sans',sans-serif;font-weight:600">${f.aciklama}</td>
+    <td style="color:#f0a500;font-weight:700;font-family:'JetBrains Mono',monospace">${fmt(f.tutar)}</td>
+    <td><button class="del-btn" onclick="deleteFatura(${f.id})">✕</button></td>
+  </tr>`).join('');
+}
+
+function renderTedOdemeler(t) {
+  const tbody = document.getElementById('tedOdemeBody');
+  const empty = document.getElementById('emptyTedOdeme');
+  const odemeler = t.odemeler || [];
+  empty.style.display = odemeler.length === 0 ? 'block' : 'none';
+  tbody.innerHTML = odemeler.map(o => `<tr>
+    <td style="color:#6b7280;font-size:11px">${o.tarih||'-'}</td>
+    <td style="font-family:'DM Sans',sans-serif;font-weight:600">${o.aciklama}</td>
+    <td style="color:#22c55e;font-weight:700;font-family:'JetBrains Mono',monospace">+${fmt(o.tutar)}</td>
+    <td><button class="del-btn" onclick="deleteTedOdeme(${o.id})">✕</button></td>
+  </tr>`).join('');
+}
+
+function renderGenelOzet() {
+  // Müşteri özeti
+  let toplamAlacak = 0, toplamTahsil = 0;
+  cariler.forEach(c => { (c.satislar||[]).forEach(s => { toplamAlacak += s.fiyat; toplamTahsil += s.odenen; }); });
+  const alacakKalan = toplamAlacak - toplamTahsil;
+  document.getElementById('cari-toplam-musteri').textContent = cariler.length;
+  document.getElementById('cari-toplam-alacak').textContent = fmt(toplamAlacak);
+  document.getElementById('cari-tahsil').textContent = fmt(toplamTahsil);
+  document.getElementById('cari-kalan').textContent = fmt(alacakKalan);
+  // Tedarikçi özeti
+  let toplamBorc = 0;
+  tedList.forEach(t => {
+    const fatTop = (t.faturalar||[]).reduce((s,x) => s + x.tutar, 0);
+    const odTop = (t.odemeler||[]).reduce((s,x) => s + x.tutar, 0);
+    const net = fatTop - odTop;
+    if (net > 0) toplamBorc += net;
+  });
+  document.getElementById('ted-toplam-borc').textContent = fmt(toplamBorc);
+  // Net
+  const net = alacakKalan - toplamBorc;
+  const netEl = document.getElementById('net-durum');
+  netEl.textContent = (net >= 0 ? '+' : '') + fmt(net);
+  netEl.style.color = net >= 0 ? '#22c55e' : '#ef4444';
+}
+
+function addSatis() {
+  const c = cariler.find(x => x.id === seciliCariId);
+  if (!c) return;
+  const model = document.getElementById('satis-model').value;
+  const fiyat = parseFloat(document.getElementById('satis-fiyat').value);
+  const tarih = document.getElementById('satis-tarih').value;
+  if (!model || !fiyat) { alert('Model ve fiyat gerekli!'); return; }
+  if (!c.satislar) c.satislar = [];
+  c.satislar.push({ id: Date.now(), model, fiyat, odenen: 0, tarih, odemeler: [] });
+  saveCari();
+  renderSatislar(c);
+  renderCariOzetDetay(c);
+  renderCariList();
+  document.getElementById('satis-fiyat').value = '';
+}
+
+function addOdeme(satisId) {
+  const c = cariler.find(x => x.id === seciliCariId);
+  const s = c.satislar.find(x => x.id === satisId);
+  const input = document.getElementById('odeme-input-' + satisId);
+  const tutar = parseFloat(input.value);
+  if (!tutar || tutar <= 0) { alert('Geçerli bir tutar gir!'); return; }
+  const kalan = s.fiyat - s.odenen;
+  if (tutar > kalan) { alert('Ödeme tutarı kalandan fazla olamaz!'); return; }
+  s.odenen += tutar;
+  if (!s.odemeler) s.odemeler = [];
+  s.odemeler.push({ tutar, tarih: new Date().toLocaleDateString('tr-TR') });
+  saveCari();
+  renderSatislar(c);
+  renderCariOzetDetay(c);
+  renderCariList();
+  input.value = '';
+}
+
+function deleteSatis(satisId) {
+  const c = cariler.find(x => x.id === seciliCariId);
+  c.satislar = c.satislar.filter(s => s.id !== satisId);
+  saveCari();
+  renderSatislar(c);
+  renderCariOzetDetay(c);
+  renderCariList();
+}
+
+function renderSatislar(c) {
+  const tbody = document.getElementById('satisBody');
+  const empty = document.getElementById('emptySatis');
+  const satislar = c.satislar || [];
+  empty.style.display = satislar.length === 0 ? 'block' : 'none';
+  tbody.innerHTML = satislar.map(s => {
+    const borcKalan = s.fiyat - s.odenen;
+    const pct = Math.min(100, ((s.odenen / s.fiyat) * 100)).toFixed(0);
+    const odemeSatiri = (s.odemeler && s.odemeler.length > 0)
+      ? `<tr style="background:#0f1a14;">
+          <td colspan="7" style="padding:0;border-bottom:2px solid #2a2f3f;">
+            <div style="padding:8px 16px 12px 28px;">
+              <div style="font-size:10px;color:#6b7280;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">💳 Ödeme Geçmişi</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                ${s.odemeler.map((o,i) => `
+                  <div style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);border-radius:8px;padding:6px 12px;display:flex;gap:10px;align-items:center;">
+                    <span style="color:#6b7280;font-size:11px;">#${i+1} &nbsp;${o.tarih}</span>
+                    <span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#22c55e;font-size:13px;">${fmt(o.tutar)}</span>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </td>
+        </tr>`
+      : '';
+    return `<tr>
+      <td style="color:var(--muted);font-size:11px">${s.tarih||'-'}</td>
+      <td class="model-name">${s.model}</td>
+      <td class="price-cell">${fmt(s.fiyat)}</td>
+      <td style="color:var(--green)">${fmt(s.odenen)}</td>
+      <td>
+        <span style="color:${borcKalan>0?'var(--red)':'var(--green)'};font-weight:700;font-family:'JetBrains Mono',monospace;font-size:12px">
+          ${borcKalan > 0 ? fmt(borcKalan) : '✓ Ödendi'}
+        </span>
+        <div style="height:3px;background:var(--border);border-radius:2px;margin-top:4px;width:80px">
+          <div style="height:3px;background:${borcKalan>0?'var(--accent)':'var(--green)'};border-radius:2px;width:${pct}%"></div>
+        </div>
+      </td>
+      <td>
+        ${borcKalan > 0 ? `<div style="display:flex;gap:6px;align-items:center;">
+          <input type="number" id="odeme-input-${s.id}" placeholder="₺ Tutar" style="width:100px;padding:6px 8px;font-size:12px">
+          <button class="stat-btn" onclick="addOdeme(${s.id})">Ekle</button>
+        </div>` : '<span style="font-size:11px;color:var(--green)">Tamamlandı</span>'}
+      </td>
+      <td><button class="del-btn" onclick="deleteSatis(${s.id})">✕</button></td>
+    </tr>${odemeSatiri}`;
+  }).join('');
+}
+
+function populateSatisModel() {
+  const sel = document.getElementById('satis-model');
+  products.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.name;
+    opt.textContent = p.name;
+    sel.appendChild(opt);
+  });
+}
+
+// ─── TEKLİFLER ────────────────────────────────────────────────────────
+let teklifler = JSON.parse(localStorage.getItem('cnc_teklifler') || '[]');
+let teklifFilter = 'hepsi';
+
+function saveTeklifler() { localStorage.setItem('cnc_teklifler', JSON.stringify(teklifler)); }
+
+const sicaklikMap = {
+  'soguk':     { label:'🧊 Soğuk',     cls:'sicak-soguk' },
+  'ilik':      { label:'🌤️ Ilık',      cls:'sicak-ilik' },
+  'sicak':     { label:'🔆 Sıcak',     cls:'sicak-sicak' },
+  'cok-sicak': { label:'🔥 Çok Sıcak', cls:'sicak-cok-sicak' }
+};
+const tkDurumMap = {
+  'beklemede': { label:'⏳ Beklemede', cls:'tk-durum-beklemede' },
+  'olumlu':    { label:'✅ Olumlu',    cls:'tk-durum-olumlu' },
+  'olumsuz':   { label:'❌ Olumsuz',   cls:'tk-durum-olumsuz' },
+  'siparis':   { label:'🎉 Sipariş',   cls:'tk-durum-siparis' }
+};
+
+function addTeklif() {
+  const musteri = document.getElementById('tk-musteri').value.trim();
+  const model = document.getElementById('tk-model').value;
+  if (!musteri) { alert('Müşteri adı gerekli!'); return; }
+  const now = new Date();
+  const teklif = {
+    id: Date.now(),
+    no: teklifler.length + 1,
+    musteri,
+    tel: document.getElementById('tk-tel').value.trim(),
+    model,
+    fiyat: parseFloat(document.getElementById('tk-fiyat').value) || 0,
+    sicaklik: document.getElementById('tk-sicaklik').value,
+    durum: document.getElementById('tk-durum').value,
+    not: document.getElementById('tk-not').value.trim(),
+    tarih: now.toLocaleDateString('tr-TR'),
+    saat: now.toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' })
+  };
+  teklifler.unshift(teklif); // en yeni üste
+  saveTeklifler();
+  renderTeklifler();
+  // Formu temizle
+  ['tk-musteri','tk-tel','tk-fiyat','tk-not'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('tk-model').value = '';
+  document.getElementById('tk-sicaklik').value = 'sicak';
+  document.getElementById('tk-durum').value = 'beklemede';
+  showToast('🎯 Teklif kaydedildi!', '#f0a500');
+}
+
+function deleteTeklif(id) {
+  teklifler = teklifler.filter(t => t.id !== id);
+  saveTeklifler();
+  renderTeklifler();
+}
+
+function updateTeklifSicaklik(id, val) {
+  const t = teklifler.find(x => x.id === id);
+  if (t) { t.sicaklik = val; saveTeklifler(); renderTeklifler(); }
+}
+
+function updateTeklifDurum(id, val) {
+  const t = teklifler.find(x => x.id === id);
+  if (t) { t.durum = val; saveTeklifler(); renderTeklifler(); }
+}
+
+function updateTeklifNot(id, val) {
+  const t = teklifler.find(x => x.id === id);
+  if (t) { t.not = val; saveTeklifler(); }
+}
+
+function setTeklifFilter(filter, btn) {
+  teklifFilter = filter;
+  document.querySelectorAll('.tk-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTeklifler();
+}
+
+function renderTeklifler() {
+  const ara = (document.getElementById('tk-ara')?.value || '').toLowerCase();
+  let filtered = teklifler.filter(t => {
+    const matchAra = !ara || t.musteri.toLowerCase().includes(ara) || (t.model||'').toLowerCase().includes(ara) || (t.tel||'').includes(ara);
+    const matchFilter = teklifFilter === 'hepsi' || t.sicaklik === teklifFilter || t.durum === teklifFilter;
+    return matchAra && matchFilter;
+  });
+
+  // Özet
+  document.getElementById('teklif-toplam').textContent = teklifler.length;
+  document.getElementById('teklif-beklemede').textContent = teklifler.filter(t => t.durum === 'beklemede').length;
+  document.getElementById('teklif-sicak').textContent = teklifler.filter(t => t.sicaklik === 'cok-sicak').length;
+  document.getElementById('teklif-olumlu').textContent = teklifler.filter(t => t.durum === 'olumlu').length;
+  const potansiyel = teklifler.filter(t => t.durum === 'beklemede' || t.durum === 'olumlu').reduce((s,t) => s + (t.fiyat||0), 0);
+  document.getElementById('teklif-potansiyel').textContent = fmt(potansiyel);
+  document.getElementById('tk-sayac').textContent = filtered.length + ' teklif gösteriliyor';
+
+  const tbody = document.getElementById('teklifBody');
+  const empty = document.getElementById('teklifEmpty');
+  empty.style.display = filtered.length === 0 ? 'block' : 'none';
+
+  tbody.innerHTML = filtered.map((t, i) => {
+    const s = sicaklikMap[t.sicaklik] || sicaklikMap['ilik'];
+    const d = tkDurumMap[t.durum] || tkDurumMap['beklemede'];
+    return `<tr>
+      <td style="color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11px">#${t.no||i+1}</td>
+      <td style="font-size:11px;color:var(--muted);white-space:nowrap;">${t.tarih}<br><span style="color:var(--border)">${t.saat}</span></td>
+      <td style="font-weight:600;font-family:'DM Sans',sans-serif;white-space:nowrap;">${t.musteri}</td>
+      <td style="color:var(--muted);font-size:12px">${t.tel||'-'}</td>
+      <td class="model-name">${t.model||'-'}</td>
+      <td style="color:var(--accent);font-weight:700;font-family:'JetBrains Mono',monospace">${t.fiyat ? fmt(t.fiyat) : '-'}</td>
+      <td>
+        <select onchange="updateTeklifSicaklik(${t.id},this.value)" style="padding:4px 8px;font-size:12px;width:auto;border-radius:6px;">
+          ${Object.entries(sicaklikMap).map(([k,v]) => `<option value="${k}" ${t.sicaklik===k?'selected':''}>${v.label}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <select onchange="updateTeklifDurum(${t.id},this.value)" style="padding:4px 8px;font-size:12px;width:auto;border-radius:6px;">
+          ${Object.entries(tkDurumMap).map(([k,v]) => `<option value="${k}" ${t.durum===k?'selected':''}>${v.label}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <input type="text" value="${t.not||''}" placeholder="Not ekle..." onchange="updateTeklifNot(${t.id},this.value)"
+          style="padding:5px 8px;font-size:12px;width:160px;border-radius:6px;">
+      </td>
+      <td>
+        <button class="del-btn" onclick="deleteTeklif(${t.id})">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function populateTeklifModel() {
+  const sel = document.getElementById('tk-model');
+  products.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.name;
+    opt.textContent = p.name;
+    sel.appendChild(opt);
+  });
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+renderPriceTable();
+populateSelects();
+populateSatisModel();
+populateTeklifModel();
+renderOrders();
+loadSettings();
+calcTarget();
+renderCariList();
+renderTedList();
+renderGenelOzet();
+renderTeklifler();
+setTimeout(() => { renderAnalizTab(); }, 100);
+
+// Custom select: tüm select'lerin üzerine görsel katman ekle
+function wrapSelects() {
+  document.querySelectorAll('select').forEach(sel => {
+    if (sel.parentElement.classList.contains('custom-select-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'custom-select-wrap';
+    // Inline style varsa aktar
+    if (sel.style.flex) wrap.style.flex = sel.style.flex;
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    const display = document.createElement('div');
+    display.className = 'custom-select-display';
+    display.innerHTML = '<span class="csd-text">' + (sel.options[sel.selectedIndex]?.text || '') + '</span>';
+    wrap.appendChild(display);
+    // Seçim değişince display güncelle
+    sel.addEventListener('change', () => {
+      display.querySelector('.csd-text').textContent = sel.options[sel.selectedIndex]?.text || '';
+    });
+  });
+}
+
+// populateSelects sonrası wrap çalışsın
+setTimeout(wrapSelects, 50);
+
+// ─── ANALİZ ───────────────────────────────────────────────────────────
+let chartAylik = null, chartModel = null;
+
+function renderAnalizTab() {
+  const now = new Date();
+  const buAy = now.getMonth();
+  const buYil = now.getFullYear();
+
+  // Bu ay siparişler
+  const buAySiparisler = orders.filter(o => {
+    if (o.status === 'cancelled') return false;
+    const parts = (o.date||'').split('.');
+    if (parts.length < 3) return false;
+    return parseInt(parts[1])-1 === buAy && parseInt(parts[2]) === buYil;
+  });
+  document.getElementById('an-bu-ay-satis').textContent = buAySiparisler.length;
+  document.getElementById('an-bu-ay-ciro').textContent = fmt(buAySiparisler.reduce((s,o) => s+o.satis, 0));
+  document.getElementById('an-bu-ay-kar').textContent = fmt(buAySiparisler.reduce((s,o) => s+o.kar, 0));
+
+  // En çok satan model
+  const modelCount = {};
+  orders.filter(o => o.status !== 'cancelled').forEach(o => { modelCount[o.model] = (modelCount[o.model]||0)+1; });
+  const topModel = Object.entries(modelCount).sort((a,b) => b[1]-a[1])[0];
+  document.getElementById('an-top-model').textContent = topModel ? `${topModel[0]} (${topModel[1]}x)` : '—';
+
+  // Son 6 ay verileri
+  const aylar = [], cirolar = [], karlar = [];
+  const ayIsimleri = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(buYil, buAy - i, 1);
+    const m = d.getMonth(), y = d.getFullYear();
+    aylar.push(ayIsimleri[m] + ' ' + y.toString().slice(2));
+    const ayOrders = orders.filter(o => {
+      if (o.status === 'cancelled') return false;
+      const parts = (o.date||'').split('.');
+      return parts.length >= 3 && parseInt(parts[1])-1 === m && parseInt(parts[2]) === y;
+    });
+    cirolar.push(ayOrders.reduce((s,o) => s+o.satis, 0));
+    karlar.push(ayOrders.reduce((s,o) => s+o.kar, 0));
+  }
+
+  // Aylık grafik
+  const ctxA = document.getElementById('chartAylik').getContext('2d');
+  if (chartAylik) chartAylik.destroy();
+  chartAylik = new Chart(ctxA, {
+    type: 'bar',
+    data: {
+      labels: aylar,
+      datasets: [
+        { label: 'Ciro', data: cirolar, backgroundColor: 'rgba(240,165,0,0.7)', borderRadius: 6 },
+        { label: 'Kar', data: karlar, backgroundColor: 'rgba(34,197,94,0.7)', borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#e8eaf0', font: { family: 'DM Sans' } } } },
+      scales: {
+        x: { ticks: { color: '#6b7280' }, grid: { color: '#2a2f3f' } },
+        y: { ticks: { color: '#6b7280', callback: v => '₺' + (v/1000).toFixed(0) + 'K' }, grid: { color: '#2a2f3f' } }
+      }
+    }
+  });
+
+  // Model dağılım grafiği
+  const ctxM = document.getElementById('chartModel').getContext('2d');
+  if (chartModel) chartModel.destroy();
+  const modelEntries = Object.entries(modelCount).sort((a,b) => b[1]-a[1]).slice(0,7);
+  const colors = ['#f0a500','#22c55e','#60a5fa','#e05c00','#a78bfa','#f472b6','#34d399'];
+  chartModel = new Chart(ctxM, {
+    type: 'doughnut',
+    data: {
+      labels: modelEntries.map(e => e[0]),
+      datasets: [{ data: modelEntries.map(e => e[1]), backgroundColor: colors, borderWidth: 2, borderColor: '#161921' }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { color: '#e8eaf0', font: { family: 'DM Sans' }, padding: 12, boxWidth: 14 } }
+      }
+    }
+  });
+
+  // Geciken ödemeler — satış tarihi 30 günden eski, hâlâ borç var
+  const tbody = document.getElementById('gecikenBody');
+  const empty = document.getElementById('gecikenEmpty');
+  const badge = document.getElementById('geciken-badge');
+  const geciken = [];
+  const today = new Date(); today.setHours(0,0,0,0);
+  cariler.forEach(c => {
+    (c.satislar||[]).forEach(s => {
+      const kalan = s.fiyat - s.odenen;
+      if (kalan <= 0) return;
+      const parts = (s.tarih||'').split('-');
+      if (parts.length < 3) return;
+      const satisTarih = new Date(parseInt(parts[0]), parseInt(parts[1])-1, parseInt(parts[2]));
+      const gun = Math.floor((today - satisTarih) / 86400000);
+      if (gun >= 30) geciken.push({ musteri: c.ad, model: s.model, kalan, gun });
+    });
+  });
+  geciken.sort((a,b) => b.gun - a.gun);
+  empty.style.display = geciken.length === 0 ? 'block' : 'none';
+  badge.textContent = geciken.length > 0 ? geciken.length + ' adet' : '';
+  tbody.innerHTML = geciken.map(g => `<tr>
+    <td style="font-weight:600;font-family:'DM Sans',sans-serif">${g.musteri}</td>
+    <td class="model-name">${g.model}</td>
+    <td style="color:#ef4444;font-weight:700;font-family:'JetBrains Mono',monospace">${fmt(g.kalan)}</td>
+    <td><span style="background:rgba(239,68,68,0.15);color:#ef4444;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700">${g.gun} gün</span></td>
+  </tr>`).join('');
+
+  // Tedarikçi borç tablosu
+  const tedBody = document.getElementById('tedBorcBody');
+  const tedEmpty = document.getElementById('tedBorcEmpty');
+  tedEmpty.style.display = tedList.length === 0 ? 'block' : 'none';
+  tedBody.innerHTML = tedList.map(t => {
+    const fatTop = (t.faturalar||[]).reduce((s,x) => s+x.tutar, 0);
+    const odTop = (t.odemeler||[]).reduce((s,x) => s+x.tutar, 0);
+    const net = odTop - fatTop;
+    const renk = net < 0 ? '#ef4444' : net > 0 ? '#22c55e' : '#6b7280';
+    const label = net < 0 ? `Borç: ${fmt(Math.abs(net))}` : net > 0 ? `+${fmt(net)} Avans` : '✓ Kapalı';
+    return `<tr>
+      <td style="font-weight:600;font-family:'DM Sans',sans-serif">${t.firma}</td>
+      <td style="color:#6b7280;font-size:12px">${t.kategori||'—'}</td>
+      <td style="font-weight:700;font-family:'JetBrains Mono',monospace;color:${renk}">${label}</td>
+    </tr>`;
+  }).join('');
+
+  // Header'da gecikme badge'i göster
+  renderReminderBanner(geciken);
+}
+
+function renderReminderBanner(geciken) {
+  const box = document.getElementById('reminderBox');
+  const list = document.getElementById('reminderList');
+  if (geciken.length === 0) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  list.innerHTML = geciken.slice(0,3).map(g =>
+    `<div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:8px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;font-weight:600">${g.musteri} — ${g.model}</span>
+      <span style="color:#ef4444;font-family:'JetBrains Mono',monospace;font-weight:700">${fmt(g.kalan)} · ${g.gun} gündür bekliyor</span>
+    </div>`
+  ).join('');
+}
+</script>
+
+<!-- ═══ PWA ═══ -->
+<script>
+// ─── MANIFEST (inline) ────────────────────────────────────────────────
+const manifest = {
+  name: 'Denge CNC · Satış Paneli',
+  short_name: 'Denge CNC',
+  description: 'CNC Router Satış ve Yönetim Paneli',
+  start_url: window.location.href,
+  display: 'standalone',
+  background_color: '#0d0f14',
+  theme_color: '#f0a500',
+  orientation: 'any',
+  icons: [
+    {
+      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23161921'/%3E%3Ccircle cx='96' cy='96' r='72' stroke='%23f0a500' stroke-width='7' fill='none'/%3E%3Ccircle cx='96' cy='96' r='42' fill='%23f0a500' fill-opacity='.1' stroke='%23f0a500' stroke-width='5'/%3E%3Cline x1='62' y1='96' x2='130' y2='96' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3Cline x1='96' y1='68' x2='96' y2='124' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='62' cy='108' r='9' fill='%23f0a500'/%3E%3Ccircle cx='130' cy='108' r='9' fill='%23f0a500'/%3E%3C/svg%3E",
+      sizes: '192x192',
+      type: 'image/svg+xml',
+      purpose: 'any maskable'
+    },
+    {
+      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23161921'/%3E%3Ccircle cx='256' cy='256' r='190' stroke='%23f0a500' stroke-width='18' fill='none'/%3E%3Ccircle cx='256' cy='256' r='110' fill='%23f0a500' fill-opacity='.1' stroke='%23f0a500' stroke-width='14'/%3E%3Cline x1='164' y1='256' x2='348' y2='256' stroke='white' stroke-width='16' stroke-linecap='round'/%3E%3Cline x1='256' y1='176' x2='256' y2='336' stroke='white' stroke-width='16' stroke-linecap='round'/%3E%3Ccircle cx='164' cy='280' r='24' fill='%23f0a500'/%3E%3Ccircle cx='348' cy='280' r='24' fill='%23f0a500'/%3E%3C/svg%3E",
+      sizes: '512x512',
+      type: 'image/svg+xml',
+      purpose: 'any maskable'
+    }
+  ]
+};
+const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+const manifestUrl = URL.createObjectURL(manifestBlob);
+document.getElementById('pwa-manifest').href = manifestUrl;
+
+// ─── SERVICE WORKER (inline) ──────────────────────────────────────────
+const swCode = `
+const CACHE = 'denge-cnc-v1';
+const ASSETS = [self.location.href];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys =>
+    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+  ));
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(cached => {
+      const fresh = fetch(e.request).then(resp => {
+        if (resp && resp.status === 200 && e.request.method === 'GET') {
+          const clone = resp.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone));
+        }
+        return resp;
+      }).catch(() => cached);
+      return cached || fresh;
+    })
+  );
+});
+`;
+
+if ('serviceWorker' in navigator) {
+  const swBlob = new Blob([swCode], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swUrl, { scope: '/' })
+    .then(() => console.log('SW kayıtlı'))
+    .catch(e => console.log('SW hatası:', e));
+}
+
+// ─── KURULUM BUTONU ───────────────────────────────────────────────────
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('pwaInstallBtn').style.display = 'block';
+});
+
+function installPWA() {
+  if (!deferredPrompt) {
+    showToast('Bu tarayıcıda kurulum desteklenmiyor. Chrome veya Edge kullan.', '#f0a500');
+    return;
+  }
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(choice => {
+    if (choice.outcome === 'accepted') {
+      showToast('✅ Uygulama kuruldu! Ana ekrana eklendi.', '#22c55e');
+      document.getElementById('pwaInstallBtn').style.display = 'none';
+    }
+    deferredPrompt = null;
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('pwaInstallBtn').style.display = 'none';
+  showToast('✅ Denge CNC uygulaması kuruldu!', '#22c55e');
+});
+</script>
+</body>
+</html>
